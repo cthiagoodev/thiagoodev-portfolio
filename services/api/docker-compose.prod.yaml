@@ -20,7 +20,14 @@ services:
       api-db:
         condition: service_healthy
 
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=PathPrefix(`/api`)"
+      - "traefik.http.routers.api.entrypoints=web"
+      - "traefik.http.services.api.loadbalancer.server.port=${PORT}"
+
     networks:
+      - proxy
       - frontend_net
       - backend_net
 
@@ -52,11 +59,13 @@ services:
     restart: unless-stopped
 
     environment:
-      NOCO_PORT: ${NOCO_PORT}
       NC_ALLOW_LOCAL_EXTERNAL_DBS: "true"
 
-    ports:
-      - "127.0.0.1:${NOCO_PORT}:8080"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.noco.rule=Host(`admin.thiagoodev.com.br`)"
+      - "traefik.http.routers.noco.entrypoints=web"
+      - "traefik.http.services.noco.loadbalancer.server.port=8080"
 
     volumes:
       - noco_data:/usr/app/data
@@ -66,6 +75,7 @@ services:
         condition: service_healthy
 
     networks:
+      - proxy
       - backend_net
 
 volumes:
