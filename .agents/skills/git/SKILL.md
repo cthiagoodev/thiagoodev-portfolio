@@ -23,7 +23,7 @@ O formato obrigatório para mensagens de commit é:
 - **Escopos do monorepo:**
   - `[portfolio-web]`: Alterações em `apps/web`.
   - `[api]`: Alterações no serviço backend Spring Boot em `services/api`.
-  - `[repo]`: Alterações na raiz do monorepo, orquestração global (`docker-compose.yml`) ou customizações de agentes (`.agents/`).
+  - `[repo]`: Alterações na raiz do monorepo, orquestração global (`../../../docker-compose.dev.yml`) ou customizações de agentes (`.agents/`).
 - **Exemplos:**
   - `[portfolio-web] Cria arquivo Dockerfile`
   - `[portfolio-web] Configura porta do preview`

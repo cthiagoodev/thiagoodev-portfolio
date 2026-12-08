@@ -1,0 +1,6 @@
+include:
+  - services/api/docker-compose.prod.yaml
+
+networks:
+  frontend_net:
+  backend_net:
