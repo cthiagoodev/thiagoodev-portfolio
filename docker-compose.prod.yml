@@ -1,6 +1,7 @@
 include:
-  - services/api/docker-compose.prod.yaml
   - infra/docker-compose.yml
+  - services/api/docker-compose.prod.yaml
+  - apps/web/docker-compose.prod.yaml
 
 networks:
   proxy:

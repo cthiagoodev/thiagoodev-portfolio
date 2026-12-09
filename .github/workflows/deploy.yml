@@ -1,4 +1,4 @@
-name: Deploy
+name: CI/CD Portfolio
 
 on:
   push:
@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  test-api:
+    name: Test Backend (Spring Boot)
     runs-on: ubuntu-latest
 
     steps:
@@ -20,24 +21,56 @@ jobs:
           distribution: temurin
           java-version: "25"
 
-      - name: Setup Gradle
+      - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests
+      - name: Run API unit tests
         working-directory: services/api
         run: ./gradlew test
 
+  test-web:
+    name: Test & Build Frontend (Astro)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Run frontend typecheck
+        working-directory: apps/web
+        run: npm run typecheck
+
+      - name: Run frontend production build
+        working-directory: apps/web
+        run: npm run build
+
   deploy:
-    needs: test
+    name: Deploy Stack to VPS
+    needs:
+      - test-api
+      - test-web
+    if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy with Docker Compose
+      - name: Build and start production containers
         env:
           PORT: ${{ secrets.PORT }}
+          WEB_PORT: ${{ secrets.WEB_PORT }}
           POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
           POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}

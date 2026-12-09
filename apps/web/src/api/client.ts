@@ -1,5 +1,9 @@
 import { getApiUrl } from "@/config/env";
 
+interface ApiErrorResponse {
+  error?: string;
+}
+
 export async function fetchApi<T>(path: string): Promise<T | null> {
   const apiUrl = getApiUrl();
 
@@ -16,8 +20,12 @@ export async function fetchApi<T>(path: string): Promise<T | null> {
     });
 
     if (!response.ok) {
+      const errorBody = (await response
+        .json()
+        .catch(() => null)) as ApiErrorResponse | null;
+      const detail = errorBody?.error ? ` (${errorBody.error})` : "";
       console.error(
-        `Erro ao carregar ${path} da API: status ${response.status}.`,
+        `Erro ao carregar ${path} da API: status ${response.status}${detail}.`,
       );
       return null;
     }

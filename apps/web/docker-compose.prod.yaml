@@ -1,0 +1,21 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        PORT: ${WEB_PORT}
+    container_name: web
+    restart: unless-stopped
+
+    environment:
+      API_URL: http://api:${PORT}/api
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.web.rule=Host(`thiagoodev.com.br`)"
+      - "traefik.http.routers.web.entrypoints=web"
+      - "traefik.http.services.web.loadbalancer.server.port=${WEB_PORT}"
+
+    networks:
+      - proxy
+      - frontend_net

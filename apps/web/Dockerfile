@@ -1,7 +1,6 @@
-FROM node:22-slim AS builder
-WORKDIR /app
+FROM node:22-alpine AS build
 
-ENV NODE_OPTIONS="--dns-result-order=ipv4first"
+WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,21 +8,18 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:22-slim AS runner
+FROM node:22-alpine AS runtime
+ARG PORT
+
 WORKDIR /app
 
-ENV NODE_ENV=production
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+ENV HOST=0.0.0.0
+ENV PORT=${PORT}
 
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/.wrangler ./.wrangler
-COPY --from=builder /app/wrangler.jsonc ./wrangler.jsonc
-COPY --from=builder /app/astro.config.mjs ./astro.config.mjs
-COPY --from=builder /app/src ./src
+EXPOSE ${PORT}
 
-EXPOSE 4321
-
-CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "4321"]
-
+CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0"]
