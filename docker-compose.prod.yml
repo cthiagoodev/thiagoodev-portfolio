@@ -4,5 +4,11 @@ include:
 
 networks:
   proxy:
+    name: proxy
+    driver: bridge
   frontend_net:
+    name: frontend_net
+    driver: bridge
   backend_net:
+    name: backend_net
+    driver: bridge
