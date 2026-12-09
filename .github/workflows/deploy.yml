@@ -8,7 +8,7 @@ on:
 
 jobs:
   test-api:
-    name: Test Backend (Spring Boot)
+    name: Test & Build Backend (Spring Boot)
     runs-on: ubuntu-latest
 
     steps:
