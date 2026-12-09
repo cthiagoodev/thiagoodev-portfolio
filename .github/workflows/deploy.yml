@@ -78,3 +78,24 @@ jobs:
           NOCO_PORT: ${{ secrets.NOCO_PORT }}
           GITHUB_API_REPOS_URL: ${{ secrets.API_REPOS_URL }}
         run: docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+
+      - name: Smoke Test & Latency Check
+        run: |
+          RESPONSE=$(curl -s -o /dev/null -w "HTTP %{http_code} | Tempo: %{time_total}s" \
+            -H "Host: thiagoodev.com.br" \
+            http://127.0.0.1/)
+          echo "Resultado do Smoke Test: $RESPONSE"
+          echo "- **Smoke Test Web:** \`$RESPONSE\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Generate Deploy Observability Summary
+        if: always()
+        run: |
+          echo "### 📊 Relatório de Deploy — Production" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Autor:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status do Job:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "#### Estado dos Containers na VPS" >> $GITHUB_STEP_SUMMARY
+          echo '```text' >> $GITHUB_STEP_SUMMARY
+          docker compose -f docker-compose.prod.yml ps >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

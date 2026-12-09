@@ -22,4 +22,4 @@ ENV PORT=${PORT}
 
 EXPOSE ${PORT}
 
-CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0"]
+CMD ["node", "./dist/server/entry.mjs"]
