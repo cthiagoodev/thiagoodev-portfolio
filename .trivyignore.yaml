@@ -1,17 +1,1 @@
-# ==============================================================================
-# .trivyignore.yaml — Supressão Documentada de Falsos Positivos
-# ==============================================================================
-# Use este arquivo apenas quando uma vulnerabilidade ou alerta de misconfig
-# for analisado e comprovadamente não aplicável ao seu contexto.
-# Sempre documente o motivo e uma data de expiração (expired_at) para revisão.
-#
-# Exemplo para ignorar uma CVE específica:
-# vulnerabilities:
-#   - id: CVE-2024-00000
-#     expired_at: 2026-12-31
-#     statement: "Falso positivo: biblioteca usada apenas em tempo de build."
-#
-# Exemplo para ignorar uma regra de Dockerfile / IaC (misconfig):
-# misconfigurations:
-#   - id: AVD-DS-0002
-#     statement: "Container precisa rodar como root temporariamente por conta de permissão de volume."
+{}

@@ -1,31 +1,14 @@
-# ==============================================================================
-# Configuração Centralizada do Aqua Trivy
-# ==============================================================================
-# Este arquivo define o comportamento padrão do Trivy para scans de filesystem
-# (dependências, segredos e IaC) neste monorepo.
-
-# Severidades reportadas.
-# Opções: UNKNOWN, LOW, MEDIUM, HIGH, CRITICAL
-# Começamos com HIGH,CRITICAL para focar no que realmente traz risco imediato.
 severity:
   - HIGH
   - CRITICAL
 
-# Ignora vulnerabilidades que ainda não possuem correção (patch) disponível.
-# Evita ruído com alertas que você não consegue resolver atualizando o pacote.
 ignore-unfixed: true
 
-# Tipos de scanners habilitados no scan de filesystem:
-# - vuln: vulnerabilidades (CVEs) em dependências (Gradle, npm, etc.)
-# - secret: chaves de API, tokens, senhas hardcoded no código
-# - misconfig: falhas de configuração em Dockerfiles, docker-compose e YAML
 scan:
   scanners:
     - vuln
     - secret
     - misconfig
-  # Diretórios ignorados durante a varredura para evitar falsos positivos
-  # e reduzir o tempo de execução na esteira.
   skip-dirs:
     - .agents
     - .github

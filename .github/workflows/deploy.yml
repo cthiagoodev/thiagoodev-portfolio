@@ -55,11 +55,19 @@ jobs:
         working-directory: apps/web
         run: npm run build
 
+  security-scan:
+    name: Security Scan (Aqua Trivy)
+    needs:
+      - test-api
+      - test-web
+    uses: ./.github/workflows/security.yml
+
   deploy:
     name: Deploy Stack to VPS
     needs:
       - test-api
       - test-web
+      - security-scan
     if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
 

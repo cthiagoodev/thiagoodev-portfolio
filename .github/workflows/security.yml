@@ -1,10 +1,7 @@
 name: Security Scan (Aqua Trivy)
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 
 jobs:
@@ -16,7 +13,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 1. Scan de Filesystem, Secrets e IaC (Dockerfiles / Compose)
       - name: Trivy Filesystem, Secrets & IaC Scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -25,11 +21,8 @@ jobs:
           trivy-config: 'trivy.yaml'
           format: 'table'
           output: 'trivy-fs-results.txt'
-          # MODO AUDITORIA: '0' não bloqueia a esteira.
-          # QUALITY GATE: altere para '1' quando quiser bloquear o deploy ao encontrar HIGH/CRITICAL.
           exit-code: '0'
 
-      # 2. Build & Scan da Imagem Docker da API Spring Boot
       - name: Build API Docker image for scan
         run: docker build -t portfolio-api:scan ./services/api
 
@@ -43,11 +36,8 @@ jobs:
           format: 'table'
           output: 'trivy-api-image-results.txt'
           skip-setup-trivy: true
-          # MODO AUDITORIA: '0' não bloqueia a esteira.
-          # QUALITY GATE: altere para '1' para bloquear em caso de falha.
           exit-code: '0'
 
-      # 3. Build & Scan da Imagem Docker do Frontend Astro
       - name: Build Web Docker image for scan
         run: docker build -t portfolio-web:scan ./apps/web
 
@@ -61,11 +51,8 @@ jobs:
           format: 'table'
           output: 'trivy-web-image-results.txt'
           skip-setup-trivy: true
-          # MODO AUDITORIA: '0' não bloqueia a esteira.
-          # QUALITY GATE: altere para '1' para bloquear em caso de falha.
           exit-code: '0'
 
-      # 4. Publicação dos resultados no Summary da execução (GitHub Actions)
       - name: Publish Trivy Summary
         if: always()
         run: |
@@ -76,7 +63,7 @@ jobs:
           echo "<summary>📁 Filesystem, Secrets & IaC (trivy.yaml)</summary>" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo '```text' >> $GITHUB_STEP_SUMMARY
-          cat trivy-fs-results.txt 2>/dev/null || echo "Nenhum resultado gerado." >> $GITHUB_STEP_SUMMARY
+          { cat trivy-fs-results.txt 2>/dev/null || echo "Nenhum resultado gerado."; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "</details>" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -85,7 +72,7 @@ jobs:
           echo "<summary>☕ Imagem Docker — API Spring Boot</summary>" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo '```text' >> $GITHUB_STEP_SUMMARY
-          cat trivy-api-image-results.txt 2>/dev/null || echo "Nenhum resultado gerado." >> $GITHUB_STEP_SUMMARY
+          { cat trivy-api-image-results.txt 2>/dev/null || echo "Nenhum resultado gerado."; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "</details>" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -94,6 +81,6 @@ jobs:
           echo "<summary>🌐 Imagem Docker — Frontend Astro</summary>" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo '```text' >> $GITHUB_STEP_SUMMARY
-          cat trivy-web-image-results.txt 2>/dev/null || echo "Nenhum resultado gerado." >> $GITHUB_STEP_SUMMARY
+          { cat trivy-web-image-results.txt 2>/dev/null || echo "Nenhum resultado gerado."; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "</details>" >> $GITHUB_STEP_SUMMARY
