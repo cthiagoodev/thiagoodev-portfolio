@@ -77,7 +77,9 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           NOCO_PORT: ${{ secrets.NOCO_PORT }}
           GITHUB_API_REPOS_URL: ${{ secrets.API_REPOS_URL }}
-        run: docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+        run: |
+          docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans
+          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
 
       - name: Smoke Test & Latency Check
         run: |
