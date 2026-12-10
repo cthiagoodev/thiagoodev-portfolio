@@ -53,11 +53,14 @@ services:
 
     environment:
       NC_ALLOW_LOCAL_EXTERNAL_DBS: "true"
+      NC_INVITE_ONLY_SIGNUP: "true"
+      NC_PUBLIC_URL: "https://admin.thiagoodev.com.br"
 
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.noco.rule=Host(`admin.thiagoodev.com.br`)"
-      - "traefik.http.routers.noco.entrypoints=web"
+      - "traefik.http.routers.noco.entrypoints=websecure"
+      - "traefik.http.routers.noco.tls.certresolver=letsencrypt"
       - "traefik.http.services.noco.loadbalancer.server.port=8080"
 
     volumes:
