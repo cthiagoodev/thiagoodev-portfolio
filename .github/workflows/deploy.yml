@@ -81,9 +81,9 @@ jobs:
 
       - name: Smoke Test & Latency Check
         run: |
-          RESPONSE=$(curl -s -o /dev/null -w "HTTP %{http_code} | Tempo: %{time_total}s" \
+          RESPONSE=$(curl -s -o /dev/null -w "HTTPS %{https_code} | Tempo: %{time_total}s" \
             -H "Host: thiagoodev.com.br" \
-            http://127.0.0.1/)
+            https://127.0.0.1/)
           echo "Resultado do Smoke Test: $RESPONSE"
           echo "- **Smoke Test Web:** \`$RESPONSE\`" >> $GITHUB_STEP_SUMMARY
 
