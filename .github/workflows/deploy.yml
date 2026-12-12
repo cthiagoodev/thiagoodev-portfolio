@@ -62,12 +62,20 @@ jobs:
       - test-web
     uses: ./.github/workflows/security.yml
 
+  sonarqube-api:
+    name: SonarQube Analysis (API)
+    needs:
+      - test-api
+    uses: ./.github/workflows/sonar.yml
+    secrets: inherit
+
   deploy:
     name: Deploy Stack to VPS
     needs:
       - test-api
       - test-web
       - security-scan
+      - sonarqube-api
     if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
 
