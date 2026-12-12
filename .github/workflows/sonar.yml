@@ -38,4 +38,19 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: ./gradlew test sonar --info
+        run: ./gradlew test jacocoTestReport sonar --info
+
+      - name: Publish SonarQube Summary
+        if: always()
+        working-directory: services/api
+        run: |
+          REPORT="build/sonar/report-task.txt"
+          if [ -f "$REPORT" ]; then
+            DASHBOARD_URL=$(grep '^dashboardUrl=' "$REPORT" | cut -d'=' -f2-)
+            PROJECT_KEY=$(grep '^projectKey=' "$REPORT" | cut -d'=' -f2-)
+            {
+              echo "### SonarQube Quality Report"
+              echo "- **Projeto:** \`$PROJECT_KEY\`"
+              echo "- **Dashboard:** [Abrir análise no SonarQube]($DASHBOARD_URL)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
