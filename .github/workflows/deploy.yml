@@ -85,7 +85,11 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           NOCO_PORT: ${{ secrets.NOCO_PORT }}
           GITHUB_API_REPOS_URL: ${{ secrets.API_REPOS_URL }}
+          SONAR_DB_USER: ${{ secrets.SONAR_DB_USER }}
+          SONAR_DB_PASSWORD: ${{ secrets.SONAR_DB_PASSWORD }}
+          SONAR_DB_NAME: ${{ secrets.SONAR_DB_NAME }}
         run: |
+          docker compose -f docker-compose.prod.yml config -q
           docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans
           docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
 
