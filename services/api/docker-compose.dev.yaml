@@ -40,6 +40,27 @@ services:
       api-db:
         condition: service_healthy
 
+  storage:
+    image: rustfs/rustfs:latest
+    container_name: storage
+    restart: unless-stopped
+
+    environment:
+      RUSTFS_ADDRESS: "0.0.0.0:${STORAGE_PORT}"
+      RUSTFS_CONSOLE_ADDRESS: "0.0.0.0:${STORAGE_CONSOLE_PORT}"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY}
+
+    ports:
+      - "127.0.0.1:${STORAGE_PORT}:${STORAGE_PORT}"
+      - "127.0.0.1:${STORAGE_CONSOLE_PORT}:${STORAGE_CONSOLE_PORT}"
+
+    volumes:
+      - storage_data:/data
+
 volumes:
   postgres_data:
   noco_data:
+  storage_data:

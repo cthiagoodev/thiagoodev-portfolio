@@ -184,6 +184,12 @@ jobs:
           SONAR_PORT: ${{ secrets.SONAR_PORT }}
           TRAEFIK_USER: ${{ secrets.TRAEFIK_USER }}
           TRAEFIK_PASSWORD: ${{ secrets.TRAEFIK_PASSWORD }}
+          STORAGE_PORT: ${{ secrets.STORAGE_PORT }}
+          STORAGE_CONSOLE_PORT: ${{ secrets.STORAGE_CONSOLE_PORT }}
+          STORAGE_ACCESS_KEY: ${{ secrets.STORAGE_ACCESS_KEY }}
+          STORAGE_SECRET_KEY: ${{ secrets.STORAGE_SECRET_KEY }}
+          STORAGE_BUCKET: ${{ secrets.STORAGE_BUCKET }}
+          STORAGE_PUBLIC_URL: ${{ secrets.STORAGE_PUBLIC_URL }}
         run: |
           docker compose -f docker-compose.prod.yml config -q
           docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans
