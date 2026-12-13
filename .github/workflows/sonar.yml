@@ -1,4 +1,4 @@
-name: SonarQube Analysis (API)
+name: SonarQube — API
 
 on:
   workflow_call:
@@ -6,40 +6,58 @@ on:
 
 jobs:
   sonarqube-api:
-    name: SonarQube Analysis (API)
+    name: SonarQube Analysis — API
     runs-on: ubuntu-latest
     permissions:
       contents: read
 
     steps:
+      # fetch-depth: 0 baixa todo o histórico Git (necessário para o SonarQube calcular "New Code")
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # Instala o Java 25 para rodar o Gradle
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
 
+      # Cache do scanner SonarQube para evitar downloads repetidos
       - name: Cache SonarQube packages
         uses: actions/cache@v4
         with:
           path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
+          key: ${{ runner.os }}-sonar-api
           restore-keys: ${{ runner.os }}-sonar
 
+      # Cache de dependências do Gradle
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build, Test & Analyze with SonarQube
+      # Roda testes, gera cobertura XML (JaCoCo) e envia a análise para o SonarQube
+      - name: Analyze API with SonarQube
         working-directory: services/api
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         run: ./gradlew test jacocoTestReport sonar --info
 
+      # Verifica o Quality Gate no servidor (modo observação)
+      # QUALITY GATE: remova "continue-on-error: true" para bloquear o deploy se falhar
+      - name: SonarQube Quality Gate Check
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          scanMetadataReportFile: services/api/build/sonar/report-task.txt
+
+      # Publica o link direto do dashboard no Summary da execução
       - name: Publish SonarQube Summary
         if: always()
         working-directory: services/api
@@ -49,7 +67,7 @@ jobs:
             DASHBOARD_URL=$(grep '^dashboardUrl=' "$REPORT" | cut -d'=' -f2-)
             PROJECT_KEY=$(grep '^projectKey=' "$REPORT" | cut -d'=' -f2-)
             {
-              echo "### SonarQube Quality Report"
+              echo "### 📊 SonarQube — API"
               echo "- **Projeto:** \`$PROJECT_KEY\`"
               echo "- **Dashboard:** [Abrir análise no SonarQube]($DASHBOARD_URL)"
             } >> "$GITHUB_STEP_SUMMARY"

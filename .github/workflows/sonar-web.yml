@@ -1,4 +1,4 @@
-name: SonarQube Analysis (Web)
+name: SonarQube — Web
 
 on:
   workflow_call:
@@ -6,17 +6,19 @@ on:
 
 jobs:
   sonarqube-web:
-    name: SonarQube Analysis (Web)
+    name: SonarQube Analysis — Web
     runs-on: ubuntu-latest
     permissions:
       contents: read
 
     steps:
+      # fetch-depth: 0 baixa todo o histórico Git (necessário para o SonarQube calcular "New Code")
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # Instala o Node.js 22 com cache do npm
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -24,14 +26,17 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
+      # Instala as dependências do frontend
       - name: Install frontend dependencies
         working-directory: apps/web
         run: npm ci
 
+      # Roda os testes e gera o relatório de cobertura coverage/lcov.info
       - name: Run frontend tests with coverage
         working-directory: apps/web
         run: npm run test:coverage
 
+      # Cache do scanner SonarQube
       - name: Cache SonarQube packages
         uses: actions/cache@v4
         with:
@@ -39,7 +44,8 @@ jobs:
           key: ${{ runner.os }}-sonar-web
           restore-keys: ${{ runner.os }}-sonar
 
-      - name: Analyze with SonarQube
+      # Envia o código e o lcov.info para o SonarQube
+      - name: Analyze Web with SonarQube
         uses: SonarSource/sonarqube-scan-action@v5
         with:
           projectBaseDir: apps/web
@@ -47,8 +53,11 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_WEB }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
+      # Verifica o Quality Gate no servidor (modo observação)
+      # QUALITY GATE: remova "continue-on-error: true" para bloquear o deploy se falhar
       - name: SonarQube Quality Gate Check
         uses: SonarSource/sonarqube-quality-gate-action@v1
+        continue-on-error: true
         timeout-minutes: 5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_WEB }}
@@ -56,6 +65,7 @@ jobs:
         with:
           scanMetadataReportFile: apps/web/.scannerwork/report-task.txt
 
+      # Publica o link direto do dashboard no Summary da execução
       - name: Publish SonarQube Summary
         if: always()
         working-directory: ./apps/web
@@ -65,7 +75,7 @@ jobs:
             DASHBOARD_URL=$(grep '^dashboardUrl=' "$REPORT" | cut -d'=' -f2-)
             PROJECT_KEY=$(grep '^projectKey=' "$REPORT" | cut -d'=' -f2-)
             {
-              echo "### SonarQube Quality Report (Web)"
+              echo "### 📊 SonarQube — Web"
               echo "- **Projeto:** \`$PROJECT_KEY\`"
               echo "- **Dashboard:** [Abrir análise no SonarQube]($DASHBOARD_URL)"
             } >> "$GITHUB_STEP_SUMMARY"

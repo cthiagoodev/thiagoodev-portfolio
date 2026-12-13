@@ -4,38 +4,75 @@ on:
   push:
     branches:
       - main
+      - developer
   workflow_dispatch:
 
 jobs:
+  # ============================================================================
+  # 1. TESTES & BUILD (Backend e Frontend em paralelo)
+  # ============================================================================
   test-api:
-    name: Test & Build Backend (Spring Boot)
+    name: Test & Build — API (Spring Boot)
     runs-on: ubuntu-latest
 
     steps:
+      # Baixa o código do repositório na máquina temporária do GitHub
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Instala o Java 25 (Temurin) para compilar e testar a API
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
 
+      # Restaura o cache de dependências do Gradle para acelerar o build
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
+      # Executa os testes unitários (JUnit 5 + Mockito)
       - name: Run API unit tests
         working-directory: services/api
         run: ./gradlew test
 
+      # Lê os relatórios XML do JUnit e publica o total de testes no Summary
+      - name: Publish API Test Summary
+        if: always()
+        working-directory: services/api
+        run: |
+          TOTAL=0
+          FAILED=0
+          SKIPPED=0
+          FILES=0
+          for f in build/test-results/test/TEST-*.xml; do
+            [ -f "$f" ] || continue
+            FILES=$((FILES + 1))
+            T=$(grep -o 'tests="[0-9]*"' "$f" | head -1 | tr -dc '0-9')
+            F=$(grep -o 'failures="[0-9]*"' "$f" | head -1 | tr -dc '0-9')
+            E=$(grep -o 'errors="[0-9]*"' "$f" | head -1 | tr -dc '0-9')
+            S=$(grep -o 'skipped="[0-9]*"' "$f" | head -1 | tr -dc '0-9')
+            TOTAL=$((TOTAL + ${T:-0}))
+            FAILED=$((FAILED + ${F:-0} + ${E:-0}))
+            SKIPPED=$((SKIPPED + ${S:-0}))
+          done
+          PASSED=$((TOTAL - FAILED - SKIPPED))
+          {
+            echo "### ☕ Testes Unitários — API (Spring Boot)"
+            echo "- **Suítes executadas:** $FILES"
+            echo "- **Testes:** $PASSED passaram / $FAILED falharam / $SKIPPED ignorados (Total: $TOTAL)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   test-web:
-    name: Test & Build Frontend (Astro)
+    name: Test & Build — Web (Astro)
     runs-on: ubuntu-latest
 
     steps:
+      # Baixa o código do repositório
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Instala o Node.js 22 e ativa cache do npm baseado no package-lock.json
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -43,54 +80,93 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
+      # Instala as dependências exatamente como estão no lockfile
       - name: Install frontend dependencies
         working-directory: apps/web
         run: npm ci
 
+      # Valida tipagem TypeScript e componentes Astro
       - name: Run frontend typecheck
         working-directory: apps/web
         run: npm run typecheck
 
+      # Executa os testes unitários (Vitest) salvando o resultado em JSON
+      - name: Run frontend unit tests
+        working-directory: apps/web
+        run: npx vitest run --reporter=json --outputFile=test-results.json
+
+      # Lê o JSON do Vitest e publica o total de arquivos e testes no Summary
+      - name: Publish Web Test Summary
+        if: always()
+        working-directory: apps/web
+        run: |
+          if [ -f test-results.json ]; then
+            node -e '
+              const fs = require("fs");
+              const r = JSON.parse(fs.readFileSync("test-results.json", "utf8"));
+              const summary = [
+                "### 🌐 Testes Unitários — Web (Astro)",
+                `- **Arquivos:** ${r.numPassedTestSuites}/${r.numTotalTestSuites} passaram`,
+                `- **Testes:** ${r.numPassedTests} passaram / ${r.numFailedTests} falharam (Total: ${r.numTotalTests})`
+              ].join("\n");
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+            '
+          fi
+
+      # Gera o build de produção para garantir que não há erros de bundling
       - name: Run frontend production build
         working-directory: apps/web
         run: npm run build
 
-  security-scan:
-    name: Security Scan (Aqua Trivy)
-    needs:
-      - test-api
-      - test-web
-    uses: ./.github/workflows/security.yml
-
+  # ============================================================================
+  # 2. QUALIDADE DE CÓDIGO (SonarQube — após os testes)
+  # ============================================================================
   sonarqube-api:
-    name: SonarQube Analysis (API)
+    name: SonarQube — API
     needs:
       - test-api
     uses: ./.github/workflows/sonar.yml
     secrets: inherit
 
   sonarqube-web:
-    name: SonarQube Analysis (Web)
+    name: SonarQube — Web
     needs:
       - test-web
     uses: ./.github/workflows/sonar-web.yml
     secrets: inherit
 
-  deploy:
-    name: Deploy Stack to VPS
+  # ============================================================================
+  # 3. SEGURANÇA (Aqua Trivy — após testes e SonarQube)
+  # ============================================================================
+  security-scan:
+    name: Security Scan — Trivy
     needs:
       - test-api
       - test-web
-      - security-scan
       - sonarqube-api
       - sonarqube-web
+    uses: ./.github/workflows/security.yml
+
+  # ============================================================================
+  # 4. DEPLOY EM PRODUÇÃO (VPS Contabo via Self-Hosted Runner)
+  # ============================================================================
+  deploy:
+    name: Deploy — Production VPS
+    needs:
+      - test-api
+      - test-web
+      - sonarqube-api
+      - sonarqube-web
+      - security-scan
     if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
 
     steps:
+      # Atualiza o código na VPS
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Valida o YAML, recria as imagens locais e sobe toda a stack
       - name: Build and start production containers
         env:
           PORT: ${{ secrets.PORT }}
@@ -111,6 +187,7 @@ jobs:
           docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans
           docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
 
+      # Testa se o site responde em HTTPS (usando --resolve para validar o SSL local)
       - name: Smoke Test & Latency Check
         run: |
           RESPONSE=$(curl -s -o /dev/null -w "HTTP %{http_code} | Tempo: %{time_total}s" \
@@ -118,17 +195,20 @@ jobs:
             --resolve thiagoodev.com.br:443:127.0.0.1 \
             https://thiagoodev.com.br/)
           echo "Resultado do Smoke Test: $RESPONSE"
-          echo "- **Smoke Test Web:** \`$RESPONSE\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Smoke Test Web:** \`$RESPONSE\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Generate Deploy Observability Summary
+      # Publica o resumo do deploy e o status atual dos containers na VPS
+      - name: Publish Deploy Summary
         if: always()
         run: |
-          echo "### 📊 Relatório de Deploy — Production" >> $GITHUB_STEP_SUMMARY
-          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Autor:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Status do Job:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "#### Estado dos Containers na VPS" >> $GITHUB_STEP_SUMMARY
-          echo '```text' >> $GITHUB_STEP_SUMMARY
-          docker compose -f docker-compose.prod.yml ps >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### 🚀 Deploy — Production VPS"
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            echo "- **Autor:** ${{ github.actor }}"
+            echo "- **Status:** ${{ job.status }}"
+            echo ""
+            echo "#### Estado dos Containers"
+            echo '```text'
+            docker compose -f docker-compose.prod.yml ps
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
