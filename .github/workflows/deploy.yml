@@ -182,6 +182,8 @@ jobs:
           SONAR_DB_NAME: ${{ secrets.SONAR_DB_NAME }}
           SONAR_DB_PORT: ${{ secrets.SONAR_DB_PORT }}
           SONAR_PORT: ${{ secrets.SONAR_PORT }}
+          TRAEFIK_USER: ${{ secrets.TRAEFIK_USER }}
+          TRAEFIK_PASSWORD: ${{ secrets.TRAEFIK_PASSWORD }}
         run: |
           docker compose -f docker-compose.prod.yml config -q
           docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans
