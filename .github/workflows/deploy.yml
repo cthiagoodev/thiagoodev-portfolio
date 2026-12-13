@@ -69,6 +69,13 @@ jobs:
     uses: ./.github/workflows/sonar.yml
     secrets: inherit
 
+  sonarqube-web:
+    name: SonarQube Analysis (Web)
+    needs:
+      - test-web
+    uses: ./.github/workflows/sonar-web.yml
+    secrets: inherit
+
   deploy:
     name: Deploy Stack to VPS
     needs:
@@ -76,6 +83,7 @@ jobs:
       - test-web
       - security-scan
       - sonarqube-api
+      - sonarqube-web
     if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
 
@@ -96,6 +104,8 @@ jobs:
           SONAR_DB_USER: ${{ secrets.SONAR_DB_USER }}
           SONAR_DB_PASSWORD: ${{ secrets.SONAR_DB_PASSWORD }}
           SONAR_DB_NAME: ${{ secrets.SONAR_DB_NAME }}
+          SONAR_DB_PORT: ${{ secrets.SONAR_DB_PORT }}
+          SONAR_PORT: ${{ secrets.SONAR_PORT }}
         run: |
           docker compose -f docker-compose.prod.yml config -q
           docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans

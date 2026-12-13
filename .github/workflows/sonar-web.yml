@@ -1,0 +1,72 @@
+name: SonarQube Analysis (Web)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  sonarqube-web:
+    name: SonarQube Analysis (Web)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Run frontend tests with coverage
+        working-directory: apps/web
+        run: npm run test:coverage
+
+      - name: Cache SonarQube packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar-web
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: Analyze with SonarQube
+        uses: SonarSource/sonarqube-scan-action@v5
+        with:
+          projectBaseDir: apps/web
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_WEB }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+      - name: SonarQube Quality Gate Check
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_WEB }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          scanMetadataReportFile: apps/web/.scannerwork/report-task.txt
+
+      - name: Publish SonarQube Summary
+        if: always()
+        working-directory: ./apps/web
+        run: |
+          REPORT=".scannerwork/report-task.txt"
+          if [ -f "$REPORT" ]; then
+            DASHBOARD_URL=$(grep '^dashboardUrl=' "$REPORT" | cut -d'=' -f2-)
+            PROJECT_KEY=$(grep '^projectKey=' "$REPORT" | cut -d'=' -f2-)
+            {
+              echo "### SonarQube Quality Report (Web)"
+              echo "- **Projeto:** \`$PROJECT_KEY\`"
+              echo "- **Dashboard:** [Abrir análise no SonarQube]($DASHBOARD_URL)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
