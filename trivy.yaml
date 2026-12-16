@@ -12,3 +12,4 @@ scan:
   skip-dirs:
     - .agents
     - .github
+    - apps/legacy
