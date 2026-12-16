@@ -1,0 +1,9 @@
+import 'package:portfolio_web/features/talks_events/domain/entities/talk_event.dart';
+import 'package:portfolio_web/features/talks_events/domain/repositories/talks_events_repository.dart';
+
+class TalksEventsRepositoryImpl implements TalksEventsRepository {
+  const TalksEventsRepositoryImpl();
+
+  @override
+  Future<List<TalkEvent>> getTalkEvents() async => const [];
+}
