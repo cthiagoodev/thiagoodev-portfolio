@@ -1,4 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/features/skills/domain/entities/skill.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -121,6 +122,21 @@ class _SkillBadge extends StatelessWidget {
 }
 
 class _SkillLeadingIcon extends StatelessWidget {
+  static const Map<String, String> _assetByLabel = {
+    'flutter': 'assets/icons/technologies/flutter.svg',
+    'dart': 'assets/icons/technologies/dart.svg',
+    'go': 'assets/icons/technologies/go.svg',
+    'kotlin': 'assets/icons/technologies/kotlin.svg',
+    'postgresql': 'assets/icons/technologies/postgresql.svg',
+    'docker': 'assets/icons/technologies/docker.svg',
+    'kubernetes': 'assets/icons/technologies/kubernetes.svg',
+    'linux': 'assets/icons/technologies/linux.svg',
+    'aws': 'assets/icons/technologies/aws.svg',
+    'gcp': 'assets/icons/technologies/gcp.svg',
+    'firebase': 'assets/icons/technologies/firebase.svg',
+    'rust': 'assets/icons/technologies/rust.svg',
+  };
+
   final Skill skill;
 
   const _SkillLeadingIcon({required this.skill});
@@ -136,29 +152,24 @@ class _SkillLeadingIcon extends StatelessWidget {
         width: 16,
         height: 16,
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => Icon(
-          _fallbackIcon(skill.label),
-          size: 16,
-          color: colorScheme.onSurface,
-        ),
+        errorBuilder: (_, _, _) => _buildLocalIcon(colorScheme),
       );
     }
 
-    return Icon(
-      _fallbackIcon(skill.label),
-      size: 16,
-      color: colorScheme.onSurface,
-    );
+    return _buildLocalIcon(colorScheme);
   }
 
-  IconData _fallbackIcon(String label) {
-    return switch (label.trim().toLowerCase()) {
-      'flutter' || 'dart' => Icons.flutter_dash,
-      'docker' || 'kubernetes' => Icons.layers_outlined,
-      'postgresql' || 'firebase' => Icons.storage_outlined,
-      'aws' || 'gcp' => Icons.cloud_outlined,
-      'linux' => Icons.terminal,
-      _ => Icons.code,
-    };
+  Widget _buildLocalIcon(ColorScheme colorScheme) {
+    final assetPath = _assetByLabel[skill.label.trim().toLowerCase()];
+    if (assetPath != null) {
+      return SvgPicture.asset(
+        assetPath,
+        width: 16,
+        height: 16,
+        fit: BoxFit.contain,
+      );
+    }
+
+    return Icon(Icons.code, size: 16, color: colorScheme.onSurface);
   }
 }
