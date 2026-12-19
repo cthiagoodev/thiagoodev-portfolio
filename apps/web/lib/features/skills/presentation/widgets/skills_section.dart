@@ -1,6 +1,8 @@
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_card.dart';
+import 'package:portfolio_web/core/widgets/app_section_header.dart';
 import 'package:portfolio_web/features/skills/domain/entities/skill.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -22,32 +24,40 @@ class SkillsSection extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          heading,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-          ),
-        ).animate().fadeIn(duration: 280.ms),
-        const SizedBox(height: 16),
+        AppSectionHeader(
+          label: '// ferramentas e ecossistema',
+          heading: heading,
+        ),
+        const SizedBox(height: AppSpacing.lg),
         if (skills.isEmpty)
           Text(
             'Não há habilidades disponíveis no momento.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.72),
+              color: colorScheme.onSurfaceVariant,
             ),
           )
         else
-          Center(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final skill in skills)
-                  _SkillBadge(skill: skill, onOpenUrl: onOpenUrl),
+                Text(
+                  'Tecnologias que fazem parte do meu dia a dia e dos meus estudos contínuos de engenharia:',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final skill in skills)
+                      _SkillBadge(skill: skill, onOpenUrl: onOpenUrl),
+                  ],
+                ),
               ],
             ),
           ),
@@ -66,23 +76,26 @@ class _SkillBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final tokens = theme.extension<AppThemeExtension>();
 
     final badgeContent = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outline),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _SkillLeadingIcon(skill: skill),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             skill.label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
+            style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
               color: colorScheme.onSurface,
             ),
           ),
@@ -100,7 +113,7 @@ class _SkillBadge extends StatelessWidget {
       label: skill.label,
       child: InkWell(
         onTap: () => _handleTap(url),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: badgeContent,
       ),
     );

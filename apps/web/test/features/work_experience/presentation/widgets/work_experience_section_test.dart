@@ -49,7 +49,7 @@ void main() {
       await tester.tap(find.text('Acme Tech'));
       await tester.pumpAndSettle();
 
-      expect(find.text('AT'), findsOneWidget);
+      expect(find.text('Atual'), findsOneWidget);
       expect(find.text('Jan. de 2024 – Atual'), findsWidgets);
       expect(find.text('Arquitetura de APIs REST.'), findsOneWidget);
     });

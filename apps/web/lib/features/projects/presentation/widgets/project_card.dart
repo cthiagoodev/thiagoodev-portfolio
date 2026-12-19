@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_card.dart';
+import 'package:portfolio_web/core/widgets/app_chip.dart';
+import 'package:portfolio_web/core/widgets/app_link.dart';
 import 'package:portfolio_web/features/projects/domain/entities/project.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ProjectCard extends StatelessWidget {
   final Project project;
-  final String dates;
+  final bool isFeatured;
   final Future<void> Function(Uri uri)? onOpenUrl;
 
   const ProjectCard({
     super.key,
     required this.project,
-    required this.dates,
+    this.isFeatured = false,
     this.onOpenUrl,
   });
 
@@ -18,107 +22,99 @@ class ProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final url = project.url;
+    final hasUrl = project.url != null && project.url!.isNotEmpty;
+    final hasRepoUrl = project.repoUrl != null && project.repoUrl!.isNotEmpty;
+    final hasFooter = project.skills.isNotEmpty || hasUrl || hasRepoUrl;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            height: 160,
-            width: double.infinity,
-            color: colorScheme.secondary,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    project.name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  if (isFeatured)
+                    const AppChip(label: 'Destaque', tone: AppChipTone.accent),
+                ],
+              ),
+              if (project.description != null &&
+                  project.description!.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  project.description!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          if (hasFooter) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  ),
+                ),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runAlignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.sm,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    if (project.skills.isNotEmpty)
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
                         children: [
-                          Text(
-                            project.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            dates,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurface.withValues(
-                                alpha: 0.65,
-                              ),
-                            ),
-                          ),
+                          for (final skill in project.skills)
+                            AppChip(label: skill),
                         ],
                       ),
-                    ),
-                    if (url != null && url.isNotEmpty)
-                      Semantics(
-                        link: true,
-                        label: 'Abrir ${project.name}',
-                        child: IconButton(
-                          onPressed: () => _handleOpenUrl(url),
-                          icon: const Icon(Icons.north_east, size: 18),
-                          tooltip: 'Abrir ${project.name}',
-                        ),
+                    if (hasUrl || hasRepoUrl)
+                      Wrap(
+                        spacing: AppSpacing.md,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          if (hasUrl)
+                            AppLink(
+                              label: 'Site / App',
+                              showExternalArrow: true,
+                              emphasized: true,
+                              onTap: () => _handleOpenUrl(project.url!),
+                            ),
+                          if (hasRepoUrl)
+                            AppLink(
+                              label: 'Repositório',
+                              showExternalArrow: true,
+                              onTap: () => _handleOpenUrl(project.repoUrl!),
+                            ),
+                        ],
                       ),
                   ],
                 ),
-                if (project.description != null &&
-                    project.description!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    project.description!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurface.withValues(alpha: 0.75),
-                      height: 1.5,
-                    ),
-                  ),
-                ],
-                if (project.skills.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final skill in project.skills)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: colorScheme.outline),
-                          ),
-                          child: Text(
-                            skill,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

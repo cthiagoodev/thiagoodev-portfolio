@@ -1,5 +1,7 @@
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_card.dart';
+import 'package:portfolio_web/core/widgets/app_section_header.dart';
 import 'package:portfolio_web/features/education/domain/entities/education.dart';
 
 class EducationSection extends StatelessWidget {
@@ -33,84 +35,35 @@ class EducationSection extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          heading,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-          ),
-        ).animate().fadeIn(duration: 280.ms),
-        const SizedBox(height: 20),
+        AppSectionHeader(label: '// formação', heading: heading),
+        const SizedBox(height: AppSpacing.lg),
         if (items.isEmpty)
           Text(
             'Não há informações de formação disponíveis no momento.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.72),
+              color: colorScheme.onSurfaceVariant,
             ),
           )
         else
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var index = 0; index < items.length; index++) ...[
-                if (index > 0) const SizedBox(height: 24),
-                _buildEducationRow(context, items[index]),
-              ],
-            ],
-          ),
-      ],
-    );
-  }
-
-  Widget _buildEducationRow(BuildContext context, Education item) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _InstitutionAvatar(initials: item.institutionInitials),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.educationalInstitution,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                item.course,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.72),
-                ),
-              ),
-              if (item.description.trim().isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  item.description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.72),
+                if (index > 0) const SizedBox(height: AppSpacing.md),
+                _EducationCard(
+                  item: items[index],
+                  period: _formatPeriod(
+                    items[index].startDate,
+                    items[index].endDate,
                   ),
                 ),
               ],
             ],
           ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          _formatPeriod(item.startDate, item.endDate),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: 0.65),
-          ),
-        ),
       ],
-    ).animate().fadeIn(duration: 300.ms);
+    );
   }
 
   String _formatPeriod(String startDate, String? endDate) {
@@ -127,31 +80,57 @@ class EducationSection extends StatelessWidget {
   }
 }
 
-class _InstitutionAvatar extends StatelessWidget {
-  final String initials;
+class _EducationCard extends StatelessWidget {
+  final Education item;
+  final String period;
 
-  const _InstitutionAvatar({required this.initials});
+  const _EducationCard({required this.item, required this.period});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final tokens = theme.extension<AppThemeExtension>();
+    final metaStyle = (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
+      color: tokens?.onSurfaceMuted ?? colorScheme.onSurfaceVariant,
+    );
 
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colorScheme.secondary,
-        border: Border.all(color: colorScheme.outline),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        initials,
-        style: theme.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: colorScheme.onSecondary,
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: Text(period, style: metaStyle)),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  item.educationalInstitution,
+                  style: metaStyle,
+                  textAlign: TextAlign.end,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            item.course,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colorScheme.onSurface,
+            ),
+          ),
+          if (item.description.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              item.description,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

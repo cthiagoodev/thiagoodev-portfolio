@@ -15,14 +15,15 @@ void main() {
         ),
       );
 
-      expect(find.text('Palestras & Eventos'), findsOneWidget);
+      expect(find.text('// comunidade'), findsOneWidget);
+      expect(find.text('Palestras e eventos'), findsOneWidget);
       expect(
         find.text('Não há palestras ou eventos disponíveis no momento.'),
         findsOneWidget,
       );
     });
 
-    testWidgets('renders timeline items, replaces count, and opens link', (
+    testWidgets('renders editorial rows, replaces count, and opens link', (
       tester,
     ) async {
       final openedUris = <Uri>[];
@@ -55,7 +56,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Slides'));
+      await tester.tap(find.text('Slides ↗'));
       await tester.pump();
 
       expect(find.text('Participei de 1 evento.'), findsOneWidget);
@@ -65,5 +66,47 @@ void main() {
       expect(find.text('Palestra sobre camadas e testes.'), findsOneWidget);
       expect(openedUris, [Uri.parse('https://slides.example.com/flutter')]);
     });
+
+    testWidgets(
+      'renders compact index, limits items to maxItems, and invokes onViewAllTap',
+      (tester) async {
+        var tapped = false;
+        final items = [
+          for (var i = 1; i <= 6; i++)
+            TalkEvent(
+              uuid: '$i',
+              title: 'Evento $i',
+              description: 'Descrição $i',
+              location: 'Fortaleza, CE',
+              startDate: '2026-0$i-10',
+            ),
+        ];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TalksEventsSection(
+                  items: items,
+                  compact: true,
+                  maxItems: 5,
+                  onViewAllTap: () => tapped = true,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Ver todos →'));
+        await tester.pump();
+
+        for (var i = 1; i <= 5; i++) {
+          expect(find.text('Evento $i'), findsOneWidget);
+        }
+        expect(find.text('Evento 6'), findsNothing);
+        expect(find.text('2026'), findsNWidgets(5));
+        expect(find.text('Descrição 1'), findsNothing);
+        expect(tapped, isTrue);
+      },
+    );
   });
 }

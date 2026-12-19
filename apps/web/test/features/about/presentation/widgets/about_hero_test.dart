@@ -8,20 +8,41 @@ void main() {
     const about = About(
       uuid: '11111111-1111-1111-1111-111111111111',
       name: 'Thiago Sousa',
-      description: 'Engenheiro de Software Full Stack',
+      description: 'Engenheiro de Software apaixonado por tecnologia.',
     );
 
-    testWidgets('renders greeting, description, and initials', (tester) async {
+    testWidgets('renders brand title, description, actions, and initials', (
+      tester,
+    ) async {
+      var aboutTapped = false;
+      var careerTapped = false;
+
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: AboutHero(about: about)),
+        MaterialApp(
+          home: Scaffold(
+            body: AboutHero(
+              about: about,
+              onAboutTap: () => aboutTapped = true,
+              onCareerTap: () => careerTapped = true,
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Me conheça melhor'));
+      await tester.tap(find.text('Minha carreira'));
 
-      expect(find.text('Olá, eu sou Thiago'), findsOneWidget);
-      expect(find.text('Engenheiro de Software Full Stack'), findsOneWidget);
+      expect(
+        find.text('thiagoodev.com.br_', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Engenheiro de Software apaixonado por tecnologia.'),
+        findsOneWidget,
+      );
       expect(find.text('TS'), findsOneWidget);
+      expect(aboutTapped, isTrue);
+      expect(careerTapped, isTrue);
     });
 
     testWidgets('renders without overflow on compact mobile width', (
@@ -34,8 +55,8 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: Padding(
-              padding: EdgeInsets.all(16),
+            body: SingleChildScrollView(
+              padding: EdgeInsets.all(20),
               child: AboutHero(about: about),
             ),
           ),
@@ -43,7 +64,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Olá, eu sou Thiago'), findsOneWidget);
+      expect(
+        find.text('thiagoodev.com.br_', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.text('TS'), findsOneWidget);
     });
   });

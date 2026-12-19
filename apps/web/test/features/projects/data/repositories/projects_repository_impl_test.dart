@@ -18,7 +18,7 @@ void main() {
   });
 
   group('ProjectsRepositoryImpl', () {
-    test('maps models with repoUrl fallback, slices dates, and sorts by startDate descending', () async {
+    test('maps models preserving url and repoUrl, slices dates, and sorts by startDate descending', () async {
       when(() => mockDatasource.getProjects()).thenAnswer(
         (_) async => const [
           ProjectModel(
@@ -33,6 +33,7 @@ void main() {
             uuid: '2',
             name: 'New Project',
             url: 'https://new.dev',
+            repoUrl: 'https://github.com/thiagoodev/new',
             skills: [ProjectSkillModel(label: 'Flutter')],
             createdAt: '2026-01-15T00:00:00Z',
           ),
@@ -46,6 +47,7 @@ void main() {
           uuid: '2',
           name: 'New Project',
           url: 'https://new.dev',
+          repoUrl: 'https://github.com/thiagoodev/new',
           startDate: '2026-01-15',
           endDate: null,
           skills: ['Flutter'],
@@ -53,7 +55,8 @@ void main() {
         Project(
           uuid: '1',
           name: 'Old Project',
-          url: 'https://github.com/thiagoodev/old',
+          url: null,
+          repoUrl: 'https://github.com/thiagoodev/old',
           startDate: '2024-03-10',
           endDate: '2024-06-20',
           skills: [],

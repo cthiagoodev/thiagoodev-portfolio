@@ -1,66 +1,125 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:portfolio_web/core/theme/app_tokens.dart';
 import 'package:portfolio_web/features/about/domain/entities/about.dart';
 
 class AboutHero extends StatelessWidget {
   final About about;
+  final VoidCallback? onAboutTap;
+  final VoidCallback? onCareerTap;
 
-  const AboutHero({super.key, required this.about});
+  const AboutHero({
+    super.key,
+    required this.about,
+    this.onAboutTap,
+    this.onCareerTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final tokens = theme.extension<AppThemeExtension>();
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < 600;
-        final avatarSize = isCompact ? 96.0 : 128.0;
+        final avatarSize = isCompact ? 128.0 : 144.0;
+        final baseTitleStyle =
+            (isCompact
+                ? theme.textTheme.headlineMedium
+                : theme.textTheme.displaySmall) ??
+            const TextStyle(fontSize: 30, fontWeight: FontWeight.w600);
+        final monoFontFamily = tokens?.monoSm.fontFamily;
+        final titleStyle = baseTitleStyle.copyWith(
+          fontFamily: monoFontFamily,
+          letterSpacing: -0.3,
+        );
 
-        final textBlock = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Olá, eu sou ${about.firstName}',
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.5,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            if (about.description != null &&
-                about.description!.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Text(
-                  about.description!,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.72),
-                    height: 1.5,
-                  ),
+        final textBlock = ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 512),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RichText(
+                text: TextSpan(
+                  style: titleStyle,
+                  children: [
+                    TextSpan(
+                      text: 'thiagoodev',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '.com.br',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w400,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '_',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: tokens?.accentAmber ?? colorScheme.tertiary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (about.description != null &&
+                  about.description!.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  about.description!,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.lg),
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  _HeroPrimaryButton(
+                    label: 'Me conheça melhor',
+                    onPressed: onAboutTap,
+                  ),
+                  _HeroSecondaryButton(
+                    label: 'Minha carreira',
+                    onPressed: onCareerTap,
+                  ),
+                ],
+              ),
             ],
-          ],
-        ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.08, end: 0);
+          ),
+        ).animate().fadeIn(duration: 300.ms);
 
         final avatar = Semantics(
           label: about.name,
           child: Container(
-            width: avatarSize,
-            height: avatarSize,
+            padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colorScheme.secondary,
-              border: Border.all(color: colorScheme.outline, width: 1.5),
+              color: colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: colorScheme.outlineVariant),
             ),
-            alignment: Alignment.center,
-            child: Text(
-              about.initials,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSecondary,
+            child: Container(
+              width: avatarSize,
+              height: avatarSize,
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                about.initials,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
           ),
@@ -69,7 +128,11 @@ class AboutHero extends StatelessWidget {
         if (isCompact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [avatar, const SizedBox(height: 24), textBlock],
+            children: [
+              avatar,
+              const SizedBox(height: AppSpacing.xl),
+              textBlock,
+            ],
           );
         }
 
@@ -78,11 +141,72 @@ class AboutHero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(child: textBlock),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpacing.xl),
             avatar,
           ],
         );
       },
+    );
+  }
+}
+
+class _HeroPrimaryButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _HeroPrimaryButton({required this.label, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm + 4,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        textStyle: theme.textTheme.labelLarge,
+      ),
+      child: Text(label),
+    );
+  }
+}
+
+class _HeroSecondaryButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _HeroSecondaryButton({required this.label, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        side: BorderSide(color: colorScheme.outlineVariant),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm + 4,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        textStyle: theme.textTheme.labelLarge,
+      ),
+      child: Text(label),
     );
   }
 }

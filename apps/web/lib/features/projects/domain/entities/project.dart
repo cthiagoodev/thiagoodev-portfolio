@@ -5,6 +5,7 @@ class Project extends Equatable {
   final String name;
   final String? description;
   final String? url;
+  final String? repoUrl;
   final String startDate;
   final String? endDate;
   final List<String> skills;
@@ -14,6 +15,7 @@ class Project extends Equatable {
     required this.name,
     this.description,
     this.url,
+    this.repoUrl,
     required this.startDate,
     this.endDate,
     this.skills = const [],
@@ -25,6 +27,7 @@ class Project extends Equatable {
     name,
     description,
     url,
+    repoUrl,
     startDate,
     endDate,
     skills,

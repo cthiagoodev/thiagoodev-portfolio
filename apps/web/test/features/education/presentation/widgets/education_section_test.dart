@@ -22,31 +22,32 @@ void main() {
       );
     });
 
-    testWidgets('renders education items with initials and formatted period', (
-      tester,
-    ) async {
-      const items = [
-        Education(
-          uuid: '1',
-          course: 'Ciencia da Computacao',
-          description: 'Bacharelado',
-          educationalInstitution: 'Universidade Federal',
-          startDate: '2020-02-01',
-        ),
-      ];
+    testWidgets(
+      'renders education cards with institution, course, and formatted period',
+      (tester) async {
+        const items = [
+          Education(
+            uuid: '1',
+            course: 'Ciencia da Computacao',
+            description: 'Bacharelado',
+            educationalInstitution: 'Universidade Federal',
+            startDate: '2020-02-01',
+          ),
+        ];
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: EducationSection(items: items)),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(body: EducationSection(items: items)),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('UF'), findsOneWidget);
-      expect(find.text('Universidade Federal'), findsOneWidget);
-      expect(find.text('Ciencia da Computacao'), findsOneWidget);
-      expect(find.text('Bacharelado'), findsOneWidget);
-      expect(find.text('Fev. de 2020 - Atual'), findsOneWidget);
-    });
+        expect(find.text('// formação'), findsOneWidget);
+        expect(find.text('Universidade Federal'), findsOneWidget);
+        expect(find.text('Ciencia da Computacao'), findsOneWidget);
+        expect(find.text('Bacharelado'), findsOneWidget);
+        expect(find.text('Fev. de 2020 - Atual'), findsOneWidget);
+      },
+    );
   });
 }

@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_card.dart';
+import 'package:portfolio_web/core/widgets/app_chip.dart';
 import 'package:portfolio_web/features/work_experience/domain/entities/work_experience_group.dart';
 import 'package:portfolio_web/features/work_experience/domain/entities/work_experience_role.dart';
 
@@ -43,7 +46,7 @@ class _WorkExperienceSectionState extends State<WorkExperienceSection> {
       return Text(
         'Não há experiências profissionais disponíveis no momento.',
         style: theme.textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurface.withValues(alpha: 0.72),
+          color: colorScheme.onSurfaceVariant,
         ),
       );
     }
@@ -52,169 +55,21 @@ class _WorkExperienceSectionState extends State<WorkExperienceSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var index = 0; index < widget.items.length; index++) ...[
-          if (index > 0) const SizedBox(height: 20),
-          _buildGroupItem(context, widget.items[index]),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildGroupItem(BuildContext context, WorkExperienceGroup group) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final latestRole = group.roles.first;
-    final isExpanded = _expandedCompany == group.company;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: isExpanded,
-          label: '${group.company} - ${latestRole.role}',
-          child: InkWell(
-            onTap: () {
+          if (index > 0) const SizedBox(height: AppSpacing.md),
+          _WorkExperienceCard(
+            group: widget.items[index],
+            presentLabel: widget.presentLabel,
+            isExpanded: _expandedCompany == widget.items[index].company,
+            formatPeriod: _formatPeriod,
+            onToggle: () {
               setState(() {
-                _expandedCompany = isExpanded ? null : group.company;
+                final company = widget.items[index].company;
+                _expandedCompany = _expandedCompany == company ? null : company;
               });
             },
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _CompanyAvatar(initials: group.companyInitials),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                group.company,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: colorScheme.onSurface,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              isExpanded
-                                  ? Icons.keyboard_arrow_down
-                                  : Icons.chevron_right,
-                              size: 18,
-                              color: colorScheme.onSurface.withValues(
-                                alpha: 0.6,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          latestRole.role,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurface.withValues(
-                              alpha: 0.72,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    _formatPeriod(latestRole.startDate, latestRole.endDate),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurface.withValues(alpha: 0.65),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (isExpanded) ...[
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(left: 52),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var index = 0; index < group.roles.length; index++) ...[
-                  if (index > 0) const SizedBox(height: 16),
-                  _buildRoleDetails(
-                    context,
-                    group.roles[index],
-                    showTimeline: group.roles.length > 1,
-                  ),
-                ],
-              ],
-            ),
           ),
         ],
       ],
-    );
-  }
-
-  Widget _buildRoleDetails(
-    BuildContext context,
-    WorkExperienceRole role, {
-    required bool showTimeline,
-  }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final paragraphs = role.description
-        .split(RegExp(r'\n{2,}'))
-        .map((paragraph) => paragraph.trim())
-        .where((paragraph) => paragraph.isNotEmpty)
-        .toList();
-
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          role.role,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w500,
-            color: colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          _formatPeriod(role.startDate, role.endDate),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: 0.65),
-          ),
-        ),
-        if (paragraphs.isNotEmpty) const SizedBox(height: 8),
-        for (var index = 0; index < paragraphs.length; index++) ...[
-          if (index > 0) const SizedBox(height: 10),
-          Text(
-            paragraphs[index],
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.78),
-              height: 1.55,
-            ),
-          ),
-        ],
-      ],
-    );
-
-    if (!showTimeline) {
-      return content;
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: colorScheme.outline)),
-      ),
-      padding: const EdgeInsets.only(left: 14),
-      child: content,
     );
   }
 
@@ -232,32 +87,180 @@ class _WorkExperienceSectionState extends State<WorkExperienceSection> {
   }
 }
 
-class _CompanyAvatar extends StatelessWidget {
-  final String initials;
+class _WorkExperienceCard extends StatelessWidget {
+  final WorkExperienceGroup group;
+  final String presentLabel;
+  final bool isExpanded;
+  final String Function(String startDate, String? endDate) formatPeriod;
+  final VoidCallback onToggle;
 
-  const _CompanyAvatar({required this.initials});
+  const _WorkExperienceCard({
+    required this.group,
+    required this.presentLabel,
+    required this.isExpanded,
+    required this.formatPeriod,
+    required this.onToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final tokens = theme.extension<AppThemeExtension>();
+    final latestRole = group.roles.first;
+    final metaStyle = (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
+      color: tokens?.onSurfaceMuted ?? colorScheme.onSurfaceVariant,
+    );
 
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colorScheme.secondary,
-        border: Border.all(color: colorScheme.outline),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        initials,
-        style: theme.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: colorScheme.onSecondary,
+    return Semantics(
+      button: true,
+      expanded: isExpanded,
+      label: '${group.company} - ${latestRole.role}',
+      child: AppCard(
+        onTap: onToggle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        formatPeriod(latestRole.startDate, latestRole.endDate),
+                        style: metaStyle,
+                      ),
+                      if (latestRole.endDate == null)
+                        AppChip(label: presentLabel, tone: AppChipTone.accent),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          group.company,
+                          style: metaStyle,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        isExpanded
+                            ? Icons.keyboard_arrow_down
+                            : Icons.chevron_right,
+                        size: 18,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              latestRole.role,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: colorScheme.onSurface,
+              ),
+            ),
+            if (isExpanded) ...[
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: colorScheme.outlineVariant),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (
+                      var index = 0;
+                      index < group.roles.length;
+                      index++
+                    ) ...[
+                      if (index > 0) const SizedBox(height: AppSpacing.md),
+                      _RoleDetailItem(
+                        role: group.roles[index],
+                        period: formatPeriod(
+                          group.roles[index].startDate,
+                          group.roles[index].endDate,
+                        ),
+                        showRoleHeader: group.roles.length > 1,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _RoleDetailItem extends StatelessWidget {
+  final WorkExperienceRole role;
+  final String period;
+  final bool showRoleHeader;
+
+  const _RoleDetailItem({
+    required this.role,
+    required this.period,
+    required this.showRoleHeader,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final tokens = theme.extension<AppThemeExtension>();
+    final paragraphs = role.description
+        .split(RegExp(r'\n{2,}'))
+        .map((paragraph) => paragraph.trim())
+        .where((paragraph) => paragraph.isNotEmpty)
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showRoleHeader) ...[
+          Text(
+            role.role,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            period,
+            style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
+              color: tokens?.onSurfaceMuted ?? colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (paragraphs.isNotEmpty) const SizedBox(height: AppSpacing.sm),
+        ],
+        for (var index = 0; index < paragraphs.length; index++) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.sm),
+          Text(
+            paragraphs[index],
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

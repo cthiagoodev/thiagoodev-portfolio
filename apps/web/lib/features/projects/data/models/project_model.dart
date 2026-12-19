@@ -33,17 +33,15 @@ abstract class ProjectModel with _$ProjectModel {
   Project toEntity() {
     final trimmedUrl = url?.trim();
     final trimmedRepoUrl = repoUrl?.trim();
-    final resolvedUrl = trimmedUrl != null && trimmedUrl.isNotEmpty
-        ? trimmedUrl
-        : (trimmedRepoUrl != null && trimmedRepoUrl.isNotEmpty
-              ? trimmedRepoUrl
-              : null);
 
     return Project(
       uuid: uuid,
       name: name,
       description: description,
-      url: resolvedUrl,
+      url: trimmedUrl == null || trimmedUrl.isEmpty ? null : trimmedUrl,
+      repoUrl: trimmedRepoUrl == null || trimmedRepoUrl.isEmpty
+          ? null
+          : trimmedRepoUrl,
       startDate: _sliceDate(createdAt),
       endDate: pushedAt != null ? _sliceDate(pushedAt!) : null,
       skills: (skills ?? const []).map((skill) => skill.label).toList(),
