@@ -1,0 +1,18 @@
+{
+  "name": "Thiago Sousa",
+  "short_name": "Thiago Sousa",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#18181b",
+  "description": "Portfólio de Thiago Sousa, engenheiro de software.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

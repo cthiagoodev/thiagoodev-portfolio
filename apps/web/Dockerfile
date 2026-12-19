@@ -1,25 +1,16 @@
-FROM node:22-slim AS build
+FROM ghcr.io/cirruslabs/flutter:stable AS build
+
+ARG API_URL
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY pubspec.yaml pubspec.lock ./
+RUN flutter pub get
 
 COPY . .
-RUN npm run build
+RUN flutter build web --release --dart-define=API_URL=${API_URL}
 
-FROM node:22-slim AS runtime
-ARG PORT
+FROM nginx:1.27-alpine AS runtime
 
-WORKDIR /app
-
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-
-ENV HOST=0.0.0.0
-ENV PORT=${PORT}
-
-EXPOSE ${PORT}
-
-CMD ["node", "./dist/server/entry.mjs"]
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+COPY --from=build /app/build/web /usr/share/nginx/html

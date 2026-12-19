@@ -3,12 +3,12 @@ services:
     build:
       context: .
       args:
-        PORT: ${WEB_PORT}
+        API_URL: ${API_URL}
     container_name: web
     restart: unless-stopped
 
     environment:
-      API_URL: http://api:${PORT}/api
+      PORT: ${WEB_PORT}
 
     labels:
       - "traefik.enable=true"

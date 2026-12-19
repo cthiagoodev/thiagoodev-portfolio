@@ -43,7 +43,7 @@ jobs:
           # QUALITY GATE: altere para '1' para bloquear o deploy ao encontrar HIGH/CRITICAL
           exit-code: '0'
 
-      # 3. Build e Scan da imagem Docker do Frontend Astro
+      # 3. Build e Scan da imagem Docker do Frontend Flutter Web
       - name: Build Web Docker image for scan
         run: docker build -t portfolio-web:scan ./apps/web
 
@@ -84,7 +84,7 @@ jobs:
             echo "</details>"
             echo ""
             echo "<details>"
-            echo "<summary>🌐 Imagem Docker — Web (Astro)</summary>"
+            echo "<summary>🌐 Imagem Docker — Web (Flutter Web)</summary>"
             echo ""
             echo '```text'
             cat trivy-web-image-results.txt 2>/dev/null || echo "Nenhum resultado gerado."
