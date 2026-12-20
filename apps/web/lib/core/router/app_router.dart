@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:portfolio_web/features/about/presentation/pages/about_page.dart';
-import 'package:portfolio_web/features/home/presentation/pages/home_page.dart';
-import 'package:portfolio_web/features/projects/presentation/pages/projects_page.dart';
-import 'package:portfolio_web/features/talks_events/presentation/pages/talks_events_page.dart';
-import 'package:portfolio_web/features/work_experience/presentation/pages/career_page.dart';
+import 'package:portfolio_web/features/about/about.dart';
+import 'package:portfolio_web/features/home/home.dart';
+import 'package:portfolio_web/features/projects/projects.dart';
+import 'package:portfolio_web/features/talks_events/talks_events.dart';
+import 'package:portfolio_web/features/work_experience/work_experience.dart';
 
 GoRouter createAppRouter() {
   return GoRouter(

@@ -1,8 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:portfolio_web/features/about/presentation/bloc/about_cubit.dart';
-import 'package:portfolio_web/features/about/presentation/bloc/about_state.dart';
-import 'package:portfolio_web/features/about/presentation/widgets/about_hero.dart';
+import 'package:portfolio_web/features/about/about.dart';
 
 class HomeAboutSection extends StatelessWidget {
   final VoidCallback? onAboutTap;

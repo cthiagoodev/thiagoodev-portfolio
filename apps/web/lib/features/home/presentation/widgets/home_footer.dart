@@ -1,10 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
-import 'package:portfolio_web/core/widgets/app_link.dart';
-import 'package:portfolio_web/features/social_contacts/domain/entities/social_icon.dart';
-import 'package:portfolio_web/features/social_contacts/presentation/bloc/social_contacts_cubit.dart';
-import 'package:portfolio_web/features/social_contacts/presentation/bloc/social_contacts_state.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
+import 'package:portfolio_web/features/social_contacts/social_contacts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HomeFooter extends StatelessWidget {

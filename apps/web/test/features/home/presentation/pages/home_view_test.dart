@@ -10,12 +10,14 @@ import 'package:portfolio_web/features/about/presentation/widgets/about_section.
 import 'package:portfolio_web/features/home/presentation/pages/home_page.dart';
 import 'package:portfolio_web/features/home/presentation/widgets/home_footer.dart';
 import 'package:portfolio_web/features/home/presentation/widgets/home_header.dart';
+import 'package:portfolio_web/features/projects/domain/entities/project.dart';
 import 'package:portfolio_web/features/projects/presentation/bloc/projects_cubit.dart';
 import 'package:portfolio_web/features/projects/presentation/bloc/projects_state.dart';
 import 'package:portfolio_web/features/social_contacts/domain/entities/social_contact.dart';
 import 'package:portfolio_web/features/social_contacts/domain/entities/social_icon.dart';
 import 'package:portfolio_web/features/social_contacts/presentation/bloc/social_contacts_cubit.dart';
 import 'package:portfolio_web/features/social_contacts/presentation/bloc/social_contacts_state.dart';
+import 'package:portfolio_web/features/talks_events/domain/entities/talk_event.dart';
 import 'package:portfolio_web/features/talks_events/presentation/bloc/talks_events_cubit.dart';
 import 'package:portfolio_web/features/talks_events/presentation/bloc/talks_events_state.dart';
 
@@ -32,7 +34,7 @@ class MockTalksEventsCubit extends MockCubit<TalksEventsState>
 
 void main() {
   testWidgets(
-    'HomeView renders HomeHeader, AboutHero without AboutSection, Projects, TalksEvents, and HomeFooter',
+    'HomeView renders HomeHeader, AboutHero without AboutSection, Projects, TalksEvents, and HomeFooter when loaded',
     (tester) async {
       final aboutCubit = MockAboutCubit();
       final socialContactsCubit = MockSocialContactsCubit();
@@ -50,13 +52,24 @@ void main() {
         url: 'mailto:contato@thiagoodev.com.br',
         icon: SocialIcon.email,
       );
+      const project = Project(
+        uuid: '3',
+        name: 'Portfolio Web',
+        startDate: '2026-01-01',
+      );
+      const talkEvent = TalkEvent(
+        uuid: '4',
+        title: 'DevFest Fortaleza 2026',
+        startDate: '2026-08-10',
+      );
 
       when(() => aboutCubit.state).thenReturn(const AboutLoaded(about));
       when(() => socialContactsCubit.state)
           .thenReturn(const SocialContactsLoaded([emailContact]));
-      when(() => projectsCubit.state).thenReturn(const ProjectsLoaded([]));
+      when(() => projectsCubit.state)
+          .thenReturn(const ProjectsLoaded([project]));
       when(() => talksEventsCubit.state)
-          .thenReturn(const TalksEventsLoaded([]));
+          .thenReturn(const TalksEventsLoaded([talkEvent]));
 
       await tester.pumpWidget(
         MultiBlocProvider(
@@ -80,6 +93,41 @@ void main() {
       expect(find.byType(AboutSection), findsNothing);
       expect(find.text('Projetos em destaque'), findsOneWidget);
       expect(find.text('Palestras e eventos'), findsOneWidget);
+      expect(find.byType(HomeFooter), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'HomeView hides Projects and TalksEvents sections when data is empty',
+    (tester) async {
+      final aboutCubit = MockAboutCubit();
+      final socialContactsCubit = MockSocialContactsCubit();
+      final projectsCubit = MockProjectsCubit();
+      final talksEventsCubit = MockTalksEventsCubit();
+
+      when(() => aboutCubit.state).thenReturn(const AboutInitial());
+      when(() => socialContactsCubit.state)
+          .thenReturn(const SocialContactsLoaded([]));
+      when(() => projectsCubit.state).thenReturn(const ProjectsLoaded([]));
+      when(() => talksEventsCubit.state)
+          .thenReturn(const TalksEventsLoaded([]));
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AboutCubit>.value(value: aboutCubit),
+            BlocProvider<SocialContactsCubit>.value(value: socialContactsCubit),
+            BlocProvider<ProjectsCubit>.value(value: projectsCubit),
+            BlocProvider<TalksEventsCubit>.value(value: talksEventsCubit),
+          ],
+          child: const MaterialApp(home: HomeView()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeHeader), findsOneWidget);
+      expect(find.text('Projetos em destaque'), findsNothing);
+      expect(find.text('Palestras e eventos'), findsNothing);
       expect(find.byType(HomeFooter), findsOneWidget);
     },
   );

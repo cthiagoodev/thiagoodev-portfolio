@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
-import 'package:portfolio_web/core/widgets/app_card.dart';
-import 'package:portfolio_web/core/widgets/app_chip.dart';
-import 'package:portfolio_web/core/widgets/app_link.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/projects/domain/entities/project.dart';
 import 'package:url_launcher/url_launcher.dart';
 

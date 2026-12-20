@@ -1,7 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
-import 'package:portfolio_web/core/widgets/app_section_header.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/projects/domain/entities/project.dart';
 import 'package:portfolio_web/features/projects/presentation/widgets/project_card.dart';
 

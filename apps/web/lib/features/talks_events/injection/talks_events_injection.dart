@@ -10,6 +10,6 @@ void registerTalksEventsModule(GetIt injection) {
       TalksEventsRepositoryImpl.new,
     )
     ..registerLazySingletonIfAbsent<GetTalkEventsUseCase>(
-      () => GetTalkEventsUseCase(injection<TalksEventsRepository>()),
+      () => GetTalkEventsUseCase(injection()),
     );
 }

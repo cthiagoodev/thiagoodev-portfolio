@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
-import 'package:portfolio_web/core/widgets/app_card.dart';
-import 'package:portfolio_web/core/widgets/app_chip.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/work_experience/domain/entities/work_experience_group.dart';
 import 'package:portfolio_web/features/work_experience/domain/entities/work_experience_role.dart';
 

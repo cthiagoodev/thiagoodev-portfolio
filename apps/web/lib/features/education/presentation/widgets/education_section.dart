@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
-import 'package:portfolio_web/core/widgets/app_card.dart';
-import 'package:portfolio_web/core/widgets/app_section_header.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/education/domain/entities/education.dart';
 
 class EducationSection extends StatelessWidget {
