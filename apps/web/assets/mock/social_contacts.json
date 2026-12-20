@@ -1,0 +1,20 @@
+[
+  {
+    "uuid": "50000000-0000-0000-0000-000000000001",
+    "label": "GitHub",
+    "url": "https://github.com/cthiagoodev",
+    "image_path": null
+  },
+  {
+    "uuid": "50000000-0000-0000-0000-000000000002",
+    "label": "LinkedIn",
+    "url": "https://linkedin.com/in/thiagoodev",
+    "image_path": null
+  },
+  {
+    "uuid": "50000000-0000-0000-0000-000000000003",
+    "label": "Email",
+    "url": "mailto:contato@thiagoodev.com.br",
+    "image_path": null
+  }
+]

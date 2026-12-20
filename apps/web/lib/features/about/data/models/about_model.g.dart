@@ -14,6 +14,8 @@ _AboutModel _$AboutModelFromJson(Map<String, dynamic> json) => _AboutModel(
   phone: json['phone'] as String?,
   description: json['description'] as String?,
   text: json['text'] as String?,
+  avatar: json['avatar'] as String?,
+  profileImage: json['profile_image'] as String?,
 );
 
 Map<String, dynamic> _$AboutModelToJson(_AboutModel instance) =>
@@ -23,4 +25,6 @@ Map<String, dynamic> _$AboutModelToJson(_AboutModel instance) =>
       'phone': instance.phone,
       'description': instance.description,
       'text': instance.text,
+      'avatar': instance.avatar,
+      'profile_image': instance.profileImage,
     };

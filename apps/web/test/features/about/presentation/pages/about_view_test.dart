@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:portfolio_web/core/theme/app_theme.dart';
 import 'package:portfolio_web/features/about/domain/entities/about.dart';
+import 'package:portfolio_web/features/about/domain/entities/about_interest.dart';
 import 'package:portfolio_web/features/about/presentation/bloc/about_cubit.dart';
 import 'package:portfolio_web/features/about/presentation/bloc/about_state.dart';
 import 'package:portfolio_web/features/about/presentation/pages/about_page.dart';
@@ -27,6 +28,23 @@ void main() {
         name: 'Thiago Sousa',
         description: 'Curioso por tecnologia, pelo universo e por viver bem.',
         text: 'Primeiro parágrafo.\n\nSegundo parágrafo.',
+        interests: [
+          AboutInterest(
+            title: 'Universo',
+            description: 'Astronomia e ciência.',
+            icon: AboutInterestIcon.universe,
+          ),
+          AboutInterest(
+            title: 'Som & Rotina',
+            description: 'Violão e playlists lo-fi.',
+            icon: AboutInterestIcon.music,
+          ),
+          AboutInterest(
+            title: 'Escrita & Notas',
+            description: 'Anotações técnicas.',
+            icon: AboutInterestIcon.writing,
+          ),
+        ],
       );
 
       when(() => aboutCubit.state).thenReturn(const AboutLoaded(about));
@@ -63,6 +81,43 @@ void main() {
       expect(find.text('Escrita & Notas'), findsOneWidget);
       expect(find.text('Procurando o lado profissional?'), findsOneWidget);
       expect(find.text('Minha carreira →'), findsOneWidget);
+      expect(find.text('@thiagoodev · late evenings'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'AboutView renders portrait frame when profileImage is provided',
+    (tester) async {
+      final aboutCubit = MockAboutCubit();
+      final socialContactsCubit = MockSocialContactsCubit();
+      const about = About(
+        uuid: '1',
+        name: 'Thiago Sousa',
+        description: 'Engenheiro de Software',
+        profileImage: 'https://example.com/profile.jpg',
+      );
+
+      when(() => aboutCubit.state).thenReturn(const AboutLoaded(about));
+      when(() => socialContactsCubit.state)
+          .thenReturn(const SocialContactsLoaded([]));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<AboutCubit>.value(value: aboutCubit),
+              BlocProvider<SocialContactsCubit>.value(
+                value: socialContactsCubit,
+              ),
+            ],
+            child: const AboutView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('@thiagoodev · late evenings'), findsOneWidget);
     },
   );
 }

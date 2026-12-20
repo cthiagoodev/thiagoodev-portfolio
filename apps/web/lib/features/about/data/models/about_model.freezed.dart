@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AboutModel {
 
- String get uuid; String get name; String? get phone; String? get description; String? get text;
+ String get uuid; String get name; String? get phone; String? get description; String? get text; String? get avatar; String? get profileImage;
 /// Create a copy of AboutModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AboutModelCopyWith<AboutModel> get copyWith => _$AboutModelCopyWithImpl<AboutMo
 @override
 bool operator ==(Object other) {
   final _this = this as AboutModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AboutModel&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.text, _this.text) || other.text == _this.text));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AboutModel&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.profileImage, _this.profileImage) || other.profileImage == _this.profileImage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AboutModel;
-  return Object.hash(runtimeType,_this.uuid,_this.name,_this.phone,_this.description,_this.text);
+  return Object.hash(runtimeType,_this.uuid,_this.name,_this.phone,_this.description,_this.text,_this.avatar,_this.profileImage);
 }
 
 @override
 String toString() {
   final _this = this as AboutModel;
-  return 'AboutModel(uuid: ${_this.uuid}, name: ${_this.name}, phone: ${_this.phone}, description: ${_this.description}, text: ${_this.text})';
+  return 'AboutModel(uuid: ${_this.uuid}, name: ${_this.name}, phone: ${_this.phone}, description: ${_this.description}, text: ${_this.text}, avatar: ${_this.avatar}, profileImage: ${_this.profileImage})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AboutModelCopyWith<$Res>  {
   factory $AboutModelCopyWith(AboutModel value, $Res Function(AboutModel) _then) = _$AboutModelCopyWithImpl;
 @useResult
 $Res call({
- String uuid, String name, String? phone, String? description, String? text
+ String uuid, String name, String? phone, String? description, String? text, String? avatar, String? profileImage
 });
 
 
@@ -71,13 +71,15 @@ class _$AboutModelCopyWithImpl<$Res>
 
 /// Create a copy of AboutModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uuid = null,Object? name = null,Object? phone = freezed,Object? description = freezed,Object? text = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uuid = null,Object? name = null,Object? phone = freezed,Object? description = freezed,Object? text = freezed,Object? avatar = freezed,Object? profileImage = freezed,}) {
   return _then(AboutModel(
 uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,profileImage: freezed == profileImage ? _self.profileImage : profileImage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uuid,  String name,  String? phone,  String? description,  String? text)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uuid,  String name,  String? phone,  String? description,  String? text,  String? avatar,  String? profileImage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AboutModel() when $default != null:
-return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text);case _:
+return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text,_that.avatar,_that.profileImage);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uuid,  String name,  String? phone,  String? description,  String? text)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uuid,  String name,  String? phone,  String? description,  String? text,  String? avatar,  String? profileImage)  $default,) {final _that = this;
 switch (_that) {
 case _AboutModel():
-return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text);case _:
+return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text,_that.avatar,_that.profileImage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uuid,  String name,  String? phone,  String? description,  String? text)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uuid,  String name,  String? phone,  String? description,  String? text,  String? avatar,  String? profileImage)?  $default,) {final _that = this;
 switch (_that) {
 case _AboutModel() when $default != null:
-return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text);case _:
+return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text,_that.avatar,_that.profileImage);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.uuid,_that.name,_that.phone,_that.description,_that.text);
 @JsonSerializable()
 
 class _AboutModel extends AboutModel {
-  const _AboutModel({required this.uuid, required this.name, this.phone, this.description, this.text}): super._();
+  const _AboutModel({required this.uuid, required this.name, this.phone, this.description, this.text, this.avatar, this.profileImage}): super._();
   factory _AboutModel.fromJson(Map<String, dynamic> json) => _$AboutModelFromJson(json);
 
 @override final  String uuid;
@@ -227,6 +229,8 @@ class _AboutModel extends AboutModel {
 @override final  String? phone;
 @override final  String? description;
 @override final  String? text;
+@override final  String? avatar;
+@override final  String? profileImage;
 
 /// Create a copy of AboutModel
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AboutModel&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.description, description) || other.description == description)&&(identical(other.text, text) || other.text == text));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AboutModel&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.description, description) || other.description == description)&&(identical(other.text, text) || other.text == text)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.profileImage, profileImage) || other.profileImage == profileImage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,uuid,name,phone,description,text);
+    return Object.hash(runtimeType,uuid,name,phone,description,text,avatar,profileImage);
 }
 
 @override
 String toString() {
-    return 'AboutModel(uuid: $uuid, name: $name, phone: $phone, description: $description, text: $text)';
+    return 'AboutModel(uuid: $uuid, name: $name, phone: $phone, description: $description, text: $text, avatar: $avatar, profileImage: $profileImage)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$AboutModelCopyWith<$Res> implements $AboutModelCopyWith<$
   factory _$AboutModelCopyWith(_AboutModel value, $Res Function(_AboutModel) _then) = __$AboutModelCopyWithImpl;
 @override @useResult
 $Res call({
- String uuid, String name, String? phone, String? description, String? text
+ String uuid, String name, String? phone, String? description, String? text, String? avatar, String? profileImage
 });
 
 
@@ -280,13 +284,15 @@ class __$AboutModelCopyWithImpl<$Res>
 
 /// Create a copy of AboutModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uuid = null,Object? name = null,Object? phone = freezed,Object? description = freezed,Object? text = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uuid = null,Object? name = null,Object? phone = freezed,Object? description = freezed,Object? text = freezed,Object? avatar = freezed,Object? profileImage = freezed,}) {
   return _then(_AboutModel(
 uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,profileImage: freezed == profileImage ? _self.profileImage : profileImage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -1,0 +1,18 @@
+[
+  {
+    "uuid": "20000000-0000-0000-0000-000000000001",
+    "course": "Pós-graduação em Arquitetura de Software Distribuído",
+    "description": "Especialização focada em sistemas distribuídos, mensageria, observabilidade e boas práticas de design em Java e ambientes cloud.",
+    "educational_institution": "PUC Minas",
+    "start_date": "2025-03-01",
+    "end_date": null
+  },
+  {
+    "uuid": "20000000-0000-0000-0000-000000000002",
+    "course": "Análise e Desenvolvimento de Sistemas",
+    "description": "Formação superior com foco em engenharia de software, estruturas de dados, bancos relacionais e desenvolvimento mobile e web.",
+    "educational_institution": "Unifor · Fortaleza",
+    "start_date": "2020-02-01",
+    "end_date": "2023-12-15"
+  }
+]

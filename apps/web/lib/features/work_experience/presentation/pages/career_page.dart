@@ -24,97 +24,148 @@ class CareerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return const AppPageShell(
+      header: HomeHeader(),
+      breadcrumb: _CareerBreadcrumb(),
+      footer: HomeFooter(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _CareerHeader(),
+          SizedBox(height: AppSpacing.xl),
+          _CareerExperienceBlock(),
+          SizedBox(height: AppSpacing.xxl),
+          _CareerEducationBlock(),
+          SizedBox(height: AppSpacing.xxl),
+          _CareerSkillsBlock(),
+          SizedBox(height: AppSpacing.xxl),
+          _CareerAboutBanner(),
+        ],
+      ),
+    );
+  }
+}
+
+class _CareerBreadcrumb extends StatelessWidget {
+  const _CareerBreadcrumb();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBreadcrumb(
+      items: [
+        AppBreadcrumbItem(
+          label: 'Início',
+          onTap: () => GoRouter.maybeOf(context)?.go('/'),
+        ),
+        const AppBreadcrumbItem(label: 'Carreira'),
+      ],
+    );
+  }
+}
+
+class _CareerHeader extends StatelessWidget {
+  const _CareerHeader();
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = theme.extension<AppThemeExtension>();
 
-    return AppPageShell(
-      header: const HomeHeader(),
-      breadcrumb: AppBreadcrumb(
-        items: [
-          AppBreadcrumbItem(
-            label: 'Início',
-            onTap: () => GoRouter.maybeOf(context)?.go('/'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '// carreira',
+          style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
+            color: tokens?.accentAmber ?? colorScheme.tertiary,
           ),
-          const AppBreadcrumbItem(label: 'Carreira'),
-        ],
-      ),
-      footer: const HomeFooter(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            '// carreira',
-            style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
-              color: tokens?.accentAmber ?? colorScheme.tertiary,
-            ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Minha carreira',
+          style: theme.textTheme.displaySmall?.copyWith(
+            color: colorScheme.onSurface,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Minha carreira',
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: colorScheme.onSurface,
-            ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CareerExperienceBlock extends StatelessWidget {
+  const _CareerExperienceBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final tokens = theme.extension<AppThemeExtension>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '// experiência',
+          style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
+            color: tokens?.accentAmber ?? colorScheme.tertiary,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Engenheiro de Software · Fundador da Mobile Devs Ceará',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 672),
-            child: Text(
-              'Construo aplicações escaláveis e bem arquitetadas com foco em Flutter/Dart e Java/Spring Boot — do backend e infraestrutura até a interface final.',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          Text(
-            '// experiência',
-            style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
-              color: tokens?.accentAmber ?? colorScheme.tertiary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          BlocBuilder<WorkExperienceCubit, WorkExperienceState>(
-            builder: (context, state) {
-              return WorkExperienceSection(
-                items: state is WorkExperienceLoaded ? state.groups : const [],
-                presentLabel: 'Atual',
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          BlocBuilder<EducationCubit, EducationState>(
-            builder: (context, state) {
-              return EducationSection(
-                heading: 'Formação',
-                items: state is EducationLoaded ? state.items : const [],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          BlocBuilder<SkillsCubit, SkillsState>(
-            builder: (context, state) {
-              return SkillsSection(
-                heading: 'Habilidades',
-                skills: state is SkillsLoaded ? state.skills : const [],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          AppCrossLinkBanner(
-            message: 'Quer conhecer o lado pessoal?',
-            actionLabel: 'Sobre mim →',
-            onActionTap: () => GoRouter.maybeOf(context)?.go('/sobre'),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BlocBuilder<WorkExperienceCubit, WorkExperienceState>(
+          builder: (context, state) {
+            return WorkExperienceSection(
+              items: state is WorkExperienceLoaded ? state.groups : const [],
+              presentLabel: 'Atual',
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _CareerEducationBlock extends StatelessWidget {
+  const _CareerEducationBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<EducationCubit, EducationState>(
+      builder: (context, state) {
+        return EducationSection(
+          heading: 'Formação',
+          items: state is EducationLoaded ? state.items : const [],
+        );
+      },
+    );
+  }
+}
+
+class _CareerSkillsBlock extends StatelessWidget {
+  const _CareerSkillsBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<SkillsCubit, SkillsState>(
+      builder: (context, state) {
+        return SkillsSection(
+          heading: 'Habilidades',
+          skills: state is SkillsLoaded ? state.skills : const [],
+        );
+      },
+    );
+  }
+}
+
+class _CareerAboutBanner extends StatelessWidget {
+  const _CareerAboutBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCrossLinkBanner(
+      message: 'Quer conhecer o lado pessoal?',
+      actionLabel: 'Sobre mim →',
+      onActionTap: () => GoRouter.maybeOf(context)?.go('/sobre'),
     );
   }
 }

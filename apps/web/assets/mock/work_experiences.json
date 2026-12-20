@@ -1,0 +1,34 @@
+[
+  {
+    "uuid": "30000000-0000-0000-0000-000000000001",
+    "role": "Engenheiro de Software Mobile",
+    "description": "Atuação em produtos financeiros de alta escala com foco em qualidade de código, arquitetura modular, testes automatizados e experiência fluida.",
+    "company": "act digital · Banco BV",
+    "start_date": "2026-01-15",
+    "end_date": null
+  },
+  {
+    "uuid": "30000000-0000-0000-0000-000000000002",
+    "role": "Fundador & Host",
+    "description": "Organização de meetups presenciais, palestras e lives técnicas no YouTube conectando desenvolvedores mobile e backend no Ceará.",
+    "company": "Mobile Devs Ceará",
+    "start_date": "2023-05-01",
+    "end_date": null
+  },
+  {
+    "uuid": "30000000-0000-0000-0000-000000000003",
+    "role": "Engenheiro Mobile (Pleno → Sênior)",
+    "description": "Liderança técnica em arquitetura Flutter/Dart, adoção de Feature Flags, Server-Driven UI (SDUI) e integração contínua com backends corporativos.",
+    "company": "Oryon System",
+    "start_date": "2024-03-01",
+    "end_date": "2026-01-10"
+  },
+  {
+    "uuid": "30000000-0000-0000-0000-000000000004",
+    "role": "Desenvolvedor Mobile (Jr → Pleno)",
+    "description": "Desenvolvimento e sustentação de aplicativos em produção para mais de 60 câmaras legislativas, com foco em estabilidade e entrega contínua.",
+    "company": "IntellGest",
+    "start_date": "2021-04-01",
+    "end_date": "2024-02-20"
+  }
+]

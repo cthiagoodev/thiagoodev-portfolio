@@ -10,22 +10,52 @@ GoRouter createAppRouter() {
   return GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomePage()),
-      GoRoute(path: '/sobre', builder: (context, state) => const AboutPage()),
+      GoRoute(
+        path: '/',
+        pageBuilder: (context, state) =>
+            _buildWebPage(state: state, child: const HomePage()),
+      ),
+      GoRoute(
+        path: '/sobre',
+        pageBuilder: (context, state) =>
+            _buildWebPage(state: state, child: const AboutPage()),
+      ),
       GoRoute(
         path: '/carreira',
-        builder: (context, state) => const CareerPage(),
+        pageBuilder: (context, state) =>
+            _buildWebPage(state: state, child: const CareerPage()),
       ),
       GoRoute(
         path: '/projetos',
-        builder: (context, state) => const ProjectsPage(),
+        pageBuilder: (context, state) =>
+            _buildWebPage(state: state, child: const ProjectsPage()),
       ),
       GoRoute(
         path: '/eventos',
-        builder: (context, state) => const TalksEventsPage(),
+        pageBuilder: (context, state) =>
+            _buildWebPage(state: state, child: const TalksEventsPage()),
       ),
     ],
-    errorBuilder: (context, state) => const _NotFoundPage(),
+    errorPageBuilder: (context, state) =>
+        _buildWebPage(state: state, child: const _NotFoundPage()),
+  );
+}
+
+CustomTransitionPage<void> _buildWebPage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 150),
+    reverseTransitionDuration: const Duration(milliseconds: 150),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      );
+    },
   );
 }
 

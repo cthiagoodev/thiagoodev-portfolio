@@ -24,51 +24,80 @@ class AboutView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPageShell(
-      header: const HomeHeader(),
-      breadcrumb: AppBreadcrumb(
-        items: [
-          AppBreadcrumbItem(
-            label: 'Início',
-            onTap: () => GoRouter.maybeOf(context)?.go('/'),
-          ),
-          const AppBreadcrumbItem(label: 'Sobre'),
-        ],
-      ),
-      footer: const HomeFooter(),
+    return const AppPageShell(
+      header: HomeHeader(),
+      breadcrumb: _AboutBreadcrumb(),
+      footer: HomeFooter(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BlocBuilder<AboutCubit, AboutState>(
-            builder: (context, state) {
-              if (state is! AboutLoaded) {
-                return const SizedBox.shrink();
-              }
-
-              final summary = state.about.text?.trim();
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AboutIntroHeader(about: state.about),
-                  if (summary != null && summary.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xxl),
-                    AboutSection(summary: summary),
-                  ],
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          const AboutInterestsSection(),
-          const SizedBox(height: AppSpacing.xxl),
-          AppCrossLinkBanner(
-            message: 'Procurando o lado profissional?',
-            actionLabel: 'Minha carreira →',
-            onActionTap: () => GoRouter.maybeOf(context)?.go('/carreira'),
-          ),
+          _AboutStoryBlock(),
+          SizedBox(height: AppSpacing.xxl),
+          _AboutCareerBanner(),
         ],
       ),
+    );
+  }
+}
+
+class _AboutBreadcrumb extends StatelessWidget {
+  const _AboutBreadcrumb();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBreadcrumb(
+      items: [
+        AppBreadcrumbItem(
+          label: 'Início',
+          onTap: () => GoRouter.maybeOf(context)?.go('/'),
+        ),
+        const AppBreadcrumbItem(label: 'Sobre'),
+      ],
+    );
+  }
+}
+
+class _AboutStoryBlock extends StatelessWidget {
+  const _AboutStoryBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AboutCubit, AboutState>(
+      builder: (context, state) {
+        if (state is! AboutLoaded) {
+          return const SizedBox.shrink();
+        }
+
+        final summary = state.about.text?.trim();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AboutIntroHeader(about: state.about),
+            if (summary != null && summary.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xxl),
+              AboutSection(summary: summary),
+            ],
+            if (state.about.interests.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xxl),
+              AboutInterestsSection(interests: state.about.interests),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _AboutCareerBanner extends StatelessWidget {
+  const _AboutCareerBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCrossLinkBanner(
+      message: 'Procurando o lado profissional?',
+      actionLabel: 'Minha carreira →',
+      onActionTap: () => GoRouter.maybeOf(context)?.go('/carreira'),
     );
   }
 }

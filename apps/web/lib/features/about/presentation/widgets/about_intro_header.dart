@@ -15,6 +15,8 @@ class AboutIntroHeader extends StatelessWidget {
     final tokens = theme.extension<AppThemeExtension>();
     final hasDescription =
         about.description != null && about.description!.trim().isNotEmpty;
+    final profileImage = about.profileImage?.trim();
+    final hasProfileImage = profileImage != null && profileImage.isNotEmpty;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -52,7 +54,11 @@ class AboutIntroHeader extends StatelessWidget {
           ),
         );
 
-        final frame = _PortraitFrame(initials: about.initials);
+        if (!hasProfileImage) {
+          return textBlock;
+        }
+
+        final frame = _PortraitFrame(imageUrl: profileImage);
 
         if (isWide) {
           return Row(
@@ -80,9 +86,9 @@ class AboutIntroHeader extends StatelessWidget {
 }
 
 class _PortraitFrame extends StatelessWidget {
-  final String initials;
+  final String imageUrl;
 
-  const _PortraitFrame({required this.initials});
+  const _PortraitFrame({required this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -102,11 +108,14 @@ class _PortraitFrame extends StatelessWidget {
               color: colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            alignment: Alignment.center,
-            child: Text(
-              initials,
-              style: theme.textTheme.displaySmall?.copyWith(
-                color: colorScheme.onSurface,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Image.network(
+                imageUrl,
+                width: 208,
+                height: 208,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),

@@ -1,33 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
+import 'package:portfolio_web/features/about/domain/entities/about_interest.dart';
 
 class AboutInterestsSection extends StatelessWidget {
-  const AboutInterestsSection({super.key});
+  final List<AboutInterest> interests;
+
+  const AboutInterestsSection({super.key, required this.interests});
 
   @override
   Widget build(BuildContext context) {
+    if (interests.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = theme.extension<AppThemeExtension>();
-
-    const cards = [
-      _InterestCard(
-        icon: Icons.dark_mode,
-        title: 'Universo',
-        description: 'Acompanhando astronomia, espaço e como as coisas funcionam em grande escala.',
-      ),
-      _InterestCard(
-        icon: Icons.music_note,
-        title: 'Som & Rotina',
-        description: 'Violão, vida saudável e playlists lo-fi no fim do dia.',
-      ),
-      _InterestCard(
-        icon: Icons.menu_book,
-        title: 'Escrita & Notas',
-        description: 'Documentando aprendizados e reflexões sem pressa.',
-      ),
-    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,9 +36,9 @@ class AboutInterestsSection extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var index = 0; index < cards.length; index++) ...[
+                  for (var index = 0; index < interests.length; index++) ...[
                     if (index > 0) const SizedBox(height: AppSpacing.md),
-                    cards[index],
+                    _InterestCard(interest: interests[index]),
                   ],
                 ],
               );
@@ -59,9 +48,9 @@ class AboutInterestsSection extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var index = 0; index < cards.length; index++) ...[
+                  for (var index = 0; index < interests.length; index++) ...[
                     if (index > 0) const SizedBox(width: AppSpacing.md),
-                    Expanded(child: cards[index]),
+                    Expanded(child: _InterestCard(interest: interests[index])),
                   ],
                 ],
               ),
@@ -74,15 +63,9 @@ class AboutInterestsSection extends StatelessWidget {
 }
 
 class _InterestCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
+  final AboutInterest interest;
 
-  const _InterestCard({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
+  const _InterestCard({required this.interest});
 
   @override
   Widget build(BuildContext context) {
@@ -97,14 +80,14 @@ class _InterestCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                icon,
+                _resolveIcon(interest.icon),
                 size: 18,
                 color: tokens?.accentAmber ?? colorScheme.tertiary,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  title,
+                  interest.title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
                   ),
@@ -114,7 +97,7 @@ class _InterestCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            description,
+            interest.description,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -122,5 +105,13 @@ class _InterestCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  IconData _resolveIcon(AboutInterestIcon icon) {
+    return switch (icon) {
+      AboutInterestIcon.universe => Icons.dark_mode,
+      AboutInterestIcon.music => Icons.music_note,
+      AboutInterestIcon.writing => Icons.menu_book,
+    };
   }
 }

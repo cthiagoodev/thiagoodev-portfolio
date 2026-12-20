@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:portfolio_web/features/about/domain/entities/about_interest.dart';
 
 class About extends Equatable {
   final String uuid;
@@ -6,6 +7,9 @@ class About extends Equatable {
   final String? phone;
   final String? description;
   final String? text;
+  final String? avatar;
+  final String? profileImage;
+  final List<AboutInterest> interests;
 
   const About({
     required this.uuid,
@@ -13,6 +17,9 @@ class About extends Equatable {
     this.phone,
     this.description,
     this.text,
+    this.avatar,
+    this.profileImage,
+    this.interests = const [],
   });
 
   String get firstName {
@@ -33,5 +40,14 @@ class About extends Equatable {
   }
 
   @override
-  List<Object?> get props => [uuid, name, phone, description, text];
+  List<Object?> get props => [
+    uuid,
+    name,
+    phone,
+    description,
+    text,
+    avatar,
+    profileImage,
+    interests,
+  ];
 }
