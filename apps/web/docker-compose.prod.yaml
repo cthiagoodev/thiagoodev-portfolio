@@ -3,12 +3,14 @@ services:
     build:
       context: .
       args:
-        API_URL: ${API_URL}
+        API_URL: https://thiagoodev.com.br/api
+        WEB_PORT: ${WEB_PORT}
     container_name: web
     restart: unless-stopped
 
     environment:
-      PORT: ${WEB_PORT}
+      WEB_PORT: ${WEB_PORT}
+      PORT: ${PORT}
 
     labels:
       - "traefik.enable=true"
