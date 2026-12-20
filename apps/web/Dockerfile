@@ -1,4 +1,5 @@
-FROM ghcr.io/cirruslabs/flutter:3.50.3 AS build
+ARG FLUTTER_IMAGE=portfolio-flutter:3.50.3
+FROM ${FLUTTER_IMAGE} AS build
 
 ARG API_URL
 

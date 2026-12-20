@@ -213,6 +213,7 @@ jobs:
           STORAGE_BUCKET: ${{ secrets.STORAGE_BUCKET }}
           STORAGE_PUBLIC_URL: ${{ secrets.STORAGE_PUBLIC_URL }}
         run: |
+          docker build -t portfolio-flutter:3.50.3 ./infra/flutter
           docker compose -f docker-compose.prod.yml config -q
           docker compose -f docker-compose.prod.yml down --rmi local --remove-orphans
           docker compose -f docker-compose.prod.yml up -d --build --remove-orphans

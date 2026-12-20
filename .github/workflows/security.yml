@@ -45,7 +45,9 @@ jobs:
 
       # 3. Build e Scan da imagem Docker do Frontend Flutter Web
       - name: Build Web Docker image for scan
-        run: docker build -t portfolio-web:scan ./apps/web
+        run: |
+          docker build -t portfolio-flutter:3.50.3 ./infra/flutter
+          docker build -t portfolio-web:scan ./apps/web
 
       - name: Trivy Web Image Scan
         uses: aquasecurity/trivy-action@v0.36.0
