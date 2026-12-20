@@ -1,4 +1,4 @@
-FROM ghcr.io/cirruslabs/flutter:stable AS build
+FROM ghcr.io/cirruslabs/flutter:3.50.3 AS build
 
 ARG API_URL
 
@@ -10,7 +10,10 @@ RUN flutter pub get
 COPY . .
 RUN flutter build web --release --dart-define=API_URL=${API_URL}
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
-COPY nginx.conf /etc/nginx/templates/default.conf.template
-COPY --from=build /app/build/web /usr/share/nginx/html
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/templates/default.conf.template
+COPY --from=build --chown=nginx:nginx /app/build/web /usr/share/nginx/html
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:${PORT}/ || exit 1

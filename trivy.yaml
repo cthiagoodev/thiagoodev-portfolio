@@ -12,4 +12,6 @@ scan:
   skip-dirs:
     - .agents
     - .github
-    - apps/legacy
+    - apps/web/build
+    - apps/web/.dart_tool
+    - apps/web/coverage

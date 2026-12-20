@@ -64,7 +64,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   test-web:
-    name: Test & Build — Web (Astro)
+    name: Test & Build — Web (Flutter)
     runs-on: ubuntu-latest
 
     steps:
@@ -72,51 +72,73 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Instala o Node.js 22 e ativa cache do npm baseado no package-lock.json
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+      # Instala o Flutter 3.50.3 e ativa cache do SDK/pub
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          flutter-version: "3.50.3"
+          channel: "stable"
+          cache: true
 
-      # Instala as dependências exatamente como estão no lockfile
+      # Instala as dependências exatamente como estão no pubspec.lock
       - name: Install frontend dependencies
         working-directory: apps/web
-        run: npm ci
+        run: flutter pub get
 
-      # Valida tipagem TypeScript e componentes Astro
-      - name: Run frontend typecheck
+      # Valida formatação e análise estática Dart/Flutter
+      - name: Verify formatting and analyze frontend
         working-directory: apps/web
-        run: npm run typecheck
+        run: |
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze
 
-      # Executa os testes unitários (Vitest) salvando o resultado em JSON
+      # Executa os testes unitários e de widget salvando o resultado em JSONL
       - name: Run frontend unit tests
         working-directory: apps/web
-        run: npx vitest run --reporter=json --outputFile=test-results.json
+        run: flutter test --reporter json > test-results.jsonl
 
-      # Lê o JSON do Vitest e publica o total de arquivos e testes no Summary
+      # Lê o JSONL do flutter test e publica o total de testes no Summary
       - name: Publish Web Test Summary
         if: always()
         working-directory: apps/web
         run: |
-          if [ -f test-results.json ]; then
-            node -e '
-              const fs = require("fs");
-              const r = JSON.parse(fs.readFileSync("test-results.json", "utf8"));
-              const summary = [
-                "### 🌐 Testes Unitários — Web (Astro)",
-                `- **Arquivos:** ${r.numPassedTestSuites}/${r.numTotalTestSuites} passaram`,
-                `- **Testes:** ${r.numPassedTests} passaram / ${r.numFailedTests} falharam (Total: ${r.numTotalTests})`
-              ].join("\n");
-              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
-            '
+          if [ -f test-results.jsonl ]; then
+            python3 - <<'EOF'
+          import json
+          import os
+
+          passed = 0
+          failed = 0
+          skipped = 0
+
+          with open("test-results.jsonl", "r", encoding="utf-8") as f:
+              for line in f:
+                  line = line.strip()
+                  if not line or not line.startswith("{"):
+                      continue
+                  event = json.loads(line)
+                  if event.get("type") == "testDone" and not event.get("hidden", False):
+                      if event.get("skipped", False):
+                          skipped += 1
+                      elif event.get("result") == "success":
+                          passed += 1
+                      else:
+                          failed += 1
+
+          total = passed + failed + skipped
+          summary = (
+              "### 🌐 Testes Unitários — Web (Flutter)\n"
+              f"- **Testes:** {passed} passaram / {failed} falharam / {skipped} ignorados (Total: {total})\n"
+          )
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(summary)
+          EOF
           fi
 
-      # Gera o build de produção para garantir que não há erros de bundling
+      # Gera o build de produção Flutter Web para garantir que não há erros de compilação
       - name: Run frontend production build
         working-directory: apps/web
-        run: npm run build
+        run: flutter build web --release
 
   # ============================================================================
   # 2. QUALIDADE DE CÓDIGO (SonarQube — após os testes)
