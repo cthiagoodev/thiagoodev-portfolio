@@ -1,43 +1,44 @@
 ---
 name: git
 description: >-
-  Git workflow and commit conventions for the portfolio monorepo.
-  Defines commit message format, scopes, and permission boundaries between
-  frontend and backend services.
+  Define o fluxo de Git, formato de mensagens de commit ([escopo] Ação executada)
+  e permissões de commit/push por área no monorepo. Use antes de rodar comandos
+  Git ou redigir mensagens de commit. Não use para implementar código em apps/ ou
+  services/, nem para regras gerais de edição fora de Git (use agent-boundaries,
+  frontend ou backend).
 ---
 
-# Git Skill & Monorepo Workflow
+# Git Workflow (`portfolio`)
 
-Esta skill define as diretrizes para operações de Git, padronização de mensagens de commit e limites de autonomia no monorepo.
+Regras de operação Git e padronização de commits para o monorepo.
 
-## 1. Padrão de Mensagem de Commit
+## Árvore de decisão (comandos mutantes: `commit`, `push`, `reset`, `rebase`)
 
-O formato obrigatório para mensagens de commit é:
+```text
+Qual área foi alterada?
+├── apps/web (Frontend)
+│   └── Autonomia para commitar e fazer push em main quando solicitado -> escopo [portfolio-web]
+├── services/ (Backend)
+│   └── BLOQUEADO autonomamente (ver agent-boundaries): exige pedido explícito + revisão prévia -> escopo [api]
+└── Raiz, .agents/ ou infra global (ex.: docker-compose)
+    └── Seguir instrução explícita do usuário -> escopo [repo]
+```
+
+## Padrão obrigatório de mensagem de commit
+
+Formato em **linha única** (sem corpo extenso):
 
 ```text
 [escopo] Ação executada
 ```
 
-### Regras de Formatação:
-- **Linha única:** Mensagem direta, concisa e em uma única linha (sem corpos extensos).
-- **Escopos do monorepo:**
-  - `[portfolio-web]`: Alterações em `apps/web`.
-  - `[api]`: Alterações no serviço backend Spring Boot em `services/api`.
-  - `[repo]`: Alterações na raiz do monorepo, orquestração global (`../../../docker-compose.dev.yml`) ou customizações de agentes (`.agents/`).
-- **Exemplos:**
-  - `[portfolio-web] Cria arquivo Dockerfile`
-  - `[portfolio-web] Configura porta do preview`
-  - `[api] Cria entidade Project e testes de unidade`
-  - `[repo] Atualiza documentação de arquitetura`
+### Escopos válidos
+- `[portfolio-web]`: alterações em `apps/web`.
+- `[api]`: alterações em `services/api`.
+- `[repo]`: alterações na raiz do monorepo, orquestração global ou `.agents/`.
 
-## 2. Limites de Permissão e Autonomia
-
-### Frontend (`apps/web`)
-- O agente tem **autonomia para commitar e dar push** para a branch principal (`main`), mantendo o ciclo de entrega do frontend ágil conforme solicitado.
-- Seguir estritamente o padrão `[portfolio-web] Ação executada`.
-
-### Serviços Backend (`services/`)
-- O agente **NUNCA deve commitar, dar push ou executar comandos de mutação git de forma autônoma** nesta área.
-- Qualquer comando git em `services/` só pode ser executado mediante:
-  1. **Pedido explícito** do proprietário do repositório.
-  2. **Revisão prévia** das alterações pelo usuário.
+### Exemplos
+- `[portfolio-web] Cria arquivo Dockerfile`
+- `[portfolio-web] Configura porta do preview`
+- `[api] Cria entidade Project e testes de unidade`
+- `[repo] Atualiza documentação de arquitetura`

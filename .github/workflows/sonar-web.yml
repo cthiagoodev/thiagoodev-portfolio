@@ -12,31 +12,26 @@ jobs:
       contents: read
 
     steps:
-      # fetch-depth: 0 baixa todo o histórico Git (necessário para o SonarQube calcular "New Code")
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # Instala o Node.js 22 com cache do npm
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          flutter-version: "3.50.3"
+          channel: "stable"
+          cache: true
 
-      # Instala as dependências do frontend
       - name: Install frontend dependencies
         working-directory: apps/web
-        run: npm ci
+        run: flutter pub get
 
-      # Roda os testes e gera o relatório de cobertura coverage/lcov.info
       - name: Run frontend tests with coverage
         working-directory: apps/web
-        run: npm run test:coverage
+        run: flutter test --coverage
 
-      # Cache do scanner SonarQube
       - name: Cache SonarQube packages
         uses: actions/cache@v4
         with:
@@ -44,7 +39,6 @@ jobs:
           key: ${{ runner.os }}-sonar-web
           restore-keys: ${{ runner.os }}-sonar
 
-      # Envia o código e o lcov.info para o SonarQube
       - name: Analyze Web with SonarQube
         uses: SonarSource/sonarqube-scan-action@v5
         with:
@@ -53,8 +47,6 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_WEB }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
-      # Verifica o Quality Gate no servidor (modo observação)
-      # QUALITY GATE: remova "continue-on-error: true" para bloquear o deploy se falhar
       - name: SonarQube Quality Gate Check
         uses: SonarSource/sonarqube-quality-gate-action@v1
         continue-on-error: true
@@ -65,7 +57,6 @@ jobs:
         with:
           scanMetadataReportFile: apps/web/.scannerwork/report-task.txt
 
-      # Publica o link direto do dashboard no Summary da execução
       - name: Publish SonarQube Summary
         if: always()
         working-directory: ./apps/web

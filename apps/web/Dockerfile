@@ -1,25 +1,19 @@
-FROM node:22-slim AS build
+FROM ghcr.io/cirruslabs/flutter:3.50.3 AS build
+
+ARG API_URL
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY pubspec.yaml pubspec.lock ./
+RUN flutter pub get
 
 COPY . .
-RUN npm run build
+RUN flutter build web --release --dart-define=API_URL=${API_URL}
 
-FROM node:22-slim AS runtime
-ARG PORT
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
-WORKDIR /app
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/templates/default.conf.template
+COPY --from=build --chown=nginx:nginx /app/build/web /usr/share/nginx/html
 
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-
-ENV HOST=0.0.0.0
-ENV PORT=${PORT}
-
-EXPOSE ${PORT}
-
-CMD ["node", "./dist/server/entry.mjs"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:${PORT}/ || exit 1

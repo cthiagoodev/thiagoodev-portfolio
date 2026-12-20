@@ -16,7 +16,7 @@ without an explicit request to restore scoped instructions.
 
 ## Repository Structure
 
-- `apps`: frontend applications (`apps/web` with Astro & TypeScript).
+- `apps`: frontend applications (`apps/web` with Flutter Web — Flutter 3.50 / Dart 3.14).
 - `services`: independently executable backend services (`services/api` with Java 25 & Spring Boot 4).
 - `.agents/skills`: architecture, agent skills, and engineering documentation.
 
@@ -30,7 +30,8 @@ Agents have full autonomy to implement, refactor, and polish frontend code under
 - Do not change backend contracts without explicit approval.
 - Consume portfolio data from the backend REST API (`services/api`); do not query external sources directly.
 - Do not duplicate backend synchronization behavior.
-- Before changing code, inspect `package.json`, `astro.config.*`, nearby components, styles, and existing data access patterns.
+- Before changing code, inspect `pubspec.yaml`, `analysis_options.yaml`, nearby widgets/BLoCs, theme tokens, and existing data access patterns.
+- When refactoring UI or visual tokens from Stitch designs, use `stitch_StitchMCP` and follow [`.agents/skills/stitch-ui/`](.agents/skills/stitch-ui/SKILL.md).
 
 Follow [`.agents/skills/frontend/`](.agents/skills/frontend/SKILL.md).
 
@@ -74,6 +75,13 @@ Before declaring implementation work complete, run the validation commands speci
 ./gradlew test
 ```
 
-For frontend changes, inspect `apps/web/package.json` and run the configured formatter or linter, tests, and production build. Do not assume a script exists without checking.
+For frontend changes, inspect `apps/web/pubspec.yaml` and run from `apps/web`:
+
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+flutter build web --release
+```
 
 Do not weaken or delete valid tests to make validation pass. Report the commands run and any validation that could not be completed.

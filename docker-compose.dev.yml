@@ -1,2 +1,2 @@
 include:
-  - path: ./services/api/docker-compose.yaml
+  - path: ./services/api/docker-compose.dev.yaml
