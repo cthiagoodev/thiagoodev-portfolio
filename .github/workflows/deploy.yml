@@ -243,3 +243,39 @@ jobs:
             docker compose -f docker-compose.prod.yml ps
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # ============================================================================
+  # 5. RELEASE TAG AUTOMÁTICA (após deploy com sucesso na main)
+  # ============================================================================
+  release-tag:
+    name: Release Tag — Web
+    needs:
+      - deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Git Tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(grep '^version:' apps/web/pubspec.yaml | awk '{print $2}' | tr -d '\r')
+          TAG="v${VERSION}"
+
+          if git rev-parse "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} já existe. Pulando criação."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${TAG}" -m "Release ${TAG}"
+          git push origin "${TAG}"
+          gh release create "${TAG}" --title "${TAG}" --generate-notes

@@ -1,25 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/utils/date_formatter.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/talks_events/domain/entities/talk_event.dart';
 import 'package:portfolio_web/features/talks_events/presentation/widgets/talk_event_card.dart';
 
 class TalksEventsSection extends StatelessWidget {
-  static const List<String> _months = [
-    'jan.',
-    'fev.',
-    'mar.',
-    'abr.',
-    'mai.',
-    'jun.',
-    'jul.',
-    'ago.',
-    'set.',
-    'out.',
-    'nov.',
-    'dez.',
-  ];
-
   final String label;
   final String heading;
   final String text;
@@ -80,7 +66,7 @@ class TalksEventsSection extends StatelessWidget {
                 for (final item in visibleItems)
                   _EventCompactRow(
                     item: item,
-                    year: _extractYear(item.startDate),
+                    year: DateFormatter.extractYear(item.startDate),
                   ),
               ],
             ),
@@ -93,7 +79,7 @@ class TalksEventsSection extends StatelessWidget {
                 if (index > 0) const SizedBox(height: AppSpacing.md),
                 TalkEventCard(
                   item: visibleItems[index],
-                  period: _formatPeriod(
+                  period: DateFormatter.formatDayMonthYearPeriod(
                     visibleItems[index].startDate,
                     visibleItems[index].endDate,
                   ),
@@ -104,30 +90,6 @@ class TalksEventsSection extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  String _extractYear(String isoDate) {
-    final parsed = DateTime.tryParse(isoDate);
-    if (parsed == null) {
-      return isoDate;
-    }
-    return parsed.year.toString();
-  }
-
-  String _formatPeriod(String startDate, String? endDate) {
-    if (endDate == null) {
-      return _formatDate(startDate);
-    }
-    return '${_formatDate(startDate)} – ${_formatDate(endDate)}';
-  }
-
-  String _formatDate(String isoDate) {
-    final parsed = DateTime.tryParse(isoDate);
-    if (parsed == null) {
-      return isoDate;
-    }
-    final day = parsed.day.toString().padLeft(2, '0');
-    return '$day de ${_months[parsed.month - 1]} de ${parsed.year}';
   }
 }
 

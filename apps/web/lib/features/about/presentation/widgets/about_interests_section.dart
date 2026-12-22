@@ -14,19 +14,10 @@ class AboutInterestsSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final tokens = theme.extension<AppThemeExtension>();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          '// fora do código',
-          style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
-            color: tokens?.accentAmber ?? colorScheme.tertiary,
-          ),
-        ),
+        const AppEyebrowLabel('// fora do código'),
         const SizedBox(height: AppSpacing.md),
         LayoutBuilder(
           builder: (context, constraints) {

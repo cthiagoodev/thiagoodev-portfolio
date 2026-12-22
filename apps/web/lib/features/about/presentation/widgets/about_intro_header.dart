@@ -12,7 +12,6 @@ class AboutIntroHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final tokens = theme.extension<AppThemeExtension>();
     final hasDescription =
         about.description != null && about.description!.trim().isNotEmpty;
     final profileImage = about.profileImage?.trim();
@@ -26,12 +25,7 @@ class AboutIntroHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '// sobre mim',
-                style: (tokens?.monoXs ?? theme.textTheme.labelSmall)?.copyWith(
-                  color: tokens?.accentAmber ?? colorScheme.tertiary,
-                ),
-              ),
+              const AppEyebrowLabel('// sobre mim'),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 about.name,

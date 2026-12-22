@@ -1,24 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/utils/date_formatter.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/education/domain/entities/education.dart';
 
 class EducationSection extends StatelessWidget {
-  static const List<String> _months = [
-    'Jan.',
-    'Fev.',
-    'Mar.',
-    'Abr.',
-    'Mai.',
-    'Jun.',
-    'Jul.',
-    'Ago.',
-    'Set.',
-    'Out.',
-    'Nov.',
-    'Dez.',
-  ];
-
   final String heading;
   final List<Education> items;
 
@@ -53,9 +39,10 @@ class EducationSection extends StatelessWidget {
                 if (index > 0) const SizedBox(height: AppSpacing.md),
                 _EducationCard(
                   item: items[index],
-                  period: _formatPeriod(
+                  period: DateFormatter.formatMonthYearPeriod(
                     items[index].startDate,
                     items[index].endDate,
+                    separator: ' - ',
                   ),
                 ),
               ],
@@ -63,19 +50,6 @@ class EducationSection extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  String _formatPeriod(String startDate, String? endDate) {
-    final end = endDate == null ? 'Atual' : _formatDate(endDate);
-    return '${_formatDate(startDate)} - $end';
-  }
-
-  String _formatDate(String isoDate) {
-    final parsed = DateTime.tryParse(isoDate);
-    if (parsed == null) {
-      return isoDate;
-    }
-    return '${_months[parsed.month - 1]} de ${parsed.year}';
   }
 }
 

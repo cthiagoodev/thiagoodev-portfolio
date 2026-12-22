@@ -2,67 +2,56 @@
   {
     "uuid": "40000000-0000-0000-0000-000000000001",
     "label": "Flutter",
-    "url": "https://flutter.dev",
-    "image_path": null
+    "url": "https://flutter.dev"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000002",
     "label": "Dart",
-    "url": "https://dart.dev",
-    "image_path": null
+    "url": "https://dart.dev"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000003",
     "label": "Java",
-    "url": "https://openjdk.org",
-    "image_path": null
+    "url": "https://openjdk.org"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000004",
     "label": "Spring Boot",
-    "url": "https://spring.io/projects/spring-boot",
-    "image_path": null
+    "url": "https://spring.io/projects/spring-boot"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000005",
     "label": "Kotlin",
-    "url": "https://kotlinlang.org",
-    "image_path": null
+    "url": "https://kotlinlang.org"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000006",
     "label": "PostgreSQL",
-    "url": "https://www.postgresql.org",
-    "image_path": null
+    "url": "https://www.postgresql.org"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000007",
     "label": "Docker",
-    "url": "https://www.docker.com",
-    "image_path": null
+    "url": "https://www.docker.com"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000008",
     "label": "Kubernetes",
-    "url": "https://kubernetes.io",
-    "image_path": null
+    "url": "https://kubernetes.io"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000009",
     "label": "Linux",
-    "url": "https://www.kernel.org",
-    "image_path": null
+    "url": "https://www.kernel.org"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000010",
     "label": "Firebase",
-    "url": "https://firebase.google.com",
-    "image_path": null
+    "url": "https://firebase.google.com"
   },
   {
     "uuid": "40000000-0000-0000-0000-000000000011",
     "label": "AWS",
-    "url": "https://aws.amazon.com",
-    "image_path": null
+    "url": "https://aws.amazon.com"
   }
 ]

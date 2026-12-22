@@ -6,6 +6,7 @@ import 'package:portfolio_web/core/widgets/app_button.dart';
 import 'package:portfolio_web/core/widgets/app_card.dart';
 import 'package:portfolio_web/core/widgets/app_chip.dart';
 import 'package:portfolio_web/core/widgets/app_cross_link_banner.dart';
+import 'package:portfolio_web/core/widgets/app_eyebrow_label.dart';
 import 'package:portfolio_web/core/widgets/app_link.dart';
 import 'package:portfolio_web/core/widgets/app_page_shell.dart';
 import 'package:portfolio_web/core/widgets/app_section_header.dart';
@@ -220,6 +221,17 @@ void main() {
 
       expect(find.text('Procurando o lado profissional?'), findsOneWidget);
       expect(tapped, isTrue);
+    });
+
+    testWidgets('AppEyebrowLabel renders editorial label text', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: const Scaffold(body: AppEyebrowLabel('// carreira')),
+        ),
+      );
+
+      expect(find.text('// carreira'), findsOneWidget);
     });
   });
 }

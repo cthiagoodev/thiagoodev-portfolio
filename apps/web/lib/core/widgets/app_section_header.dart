@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_eyebrow_label.dart';
 import 'package:portfolio_web/core/widgets/app_link.dart';
 
 class AppSectionHeader extends StatelessWidget {
@@ -22,7 +23,6 @@ class AppSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final tokens = theme.extension<AppThemeExtension>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -35,13 +35,7 @@ class AppSectionHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: (tokens?.monoXs ?? theme.textTheme.labelSmall)
-                        ?.copyWith(
-                          color: tokens?.accentAmber ?? colorScheme.tertiary,
-                        ),
-                  ),
+                  AppEyebrowLabel(label),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     heading,

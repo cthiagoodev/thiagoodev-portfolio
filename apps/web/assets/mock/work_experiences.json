@@ -17,18 +17,34 @@
   },
   {
     "uuid": "30000000-0000-0000-0000-000000000003",
-    "role": "Engenheiro Mobile (Pleno → Sênior)",
+    "role": "Engenheiro Mobile Sênior",
     "description": "Liderança técnica em arquitetura Flutter/Dart, adoção de Feature Flags, Server-Driven UI (SDUI) e integração contínua com backends corporativos.",
     "company": "Oryon System",
-    "start_date": "2024-03-01",
+    "start_date": "2025-02-01",
     "end_date": "2026-01-10"
   },
   {
     "uuid": "30000000-0000-0000-0000-000000000004",
-    "role": "Desenvolvedor Mobile (Jr → Pleno)",
-    "description": "Desenvolvimento e sustentação de aplicativos em produção para mais de 60 câmaras legislativas, com foco em estabilidade e entrega contínua.",
+    "role": "Engenheiro Mobile Pleno",
+    "description": "Evolução de módulos compartilhados, criação de design system interno e padronização de testes unitários e de widget com BLoC.",
+    "company": "Oryon System",
+    "start_date": "2024-03-01",
+    "end_date": "2025-01-31"
+  },
+  {
+    "uuid": "30000000-0000-0000-0000-000000000005",
+    "role": "Desenvolvedor Mobile Pleno",
+    "description": "Sustentação e evolução de aplicativos em produção para mais de 60 câmaras legislativas, com foco em estabilidade e entrega contínua.",
+    "company": "IntellGest",
+    "start_date": "2022-08-01",
+    "end_date": "2024-02-20"
+  },
+  {
+    "uuid": "30000000-0000-0000-0000-000000000006",
+    "role": "Desenvolvedor Mobile Júnior",
+    "description": "Implementação de telas Flutter, consumo de APIs REST e correções de performance em aplicativos corporativos.",
     "company": "IntellGest",
     "start_date": "2021-04-01",
-    "end_date": "2024-02-20"
+    "end_date": "2022-07-31"
   }
 ]

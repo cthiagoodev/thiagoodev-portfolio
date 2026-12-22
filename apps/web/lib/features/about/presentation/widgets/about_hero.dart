@@ -1,6 +1,7 @@
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/about/domain/entities/about.dart';
 
 class AboutHero extends StatelessWidget {
@@ -84,12 +85,14 @@ class AboutHero extends StatelessWidget {
                 spacing: AppSpacing.md,
                 runSpacing: AppSpacing.sm,
                 children: [
-                  _HeroPrimaryButton(
+                  AppButton(
                     label: 'Me conheça melhor',
+                    variant: AppButtonVariant.primary,
                     onPressed: onAboutTap,
                   ),
-                  _HeroSecondaryButton(
+                  AppButton(
                     label: 'Minha carreira',
+                    variant: AppButtonVariant.secondary,
                     onPressed: onCareerTap,
                   ),
                 ],
@@ -146,67 +149,6 @@ class AboutHero extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _HeroPrimaryButton extends StatelessWidget {
-  final String label;
-  final VoidCallback? onPressed;
-
-  const _HeroPrimaryButton({required this.label, this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm + 4,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        textStyle: theme.textTheme.labelLarge,
-      ),
-      child: Text(label),
-    );
-  }
-}
-
-class _HeroSecondaryButton extends StatelessWidget {
-  final String label;
-  final VoidCallback? onPressed;
-
-  const _HeroSecondaryButton({required this.label, this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
-        side: BorderSide(color: colorScheme.outlineVariant),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm + 4,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        textStyle: theme.textTheme.labelLarge,
-      ),
-      child: Text(label),
     );
   }
 }

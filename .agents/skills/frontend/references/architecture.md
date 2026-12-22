@@ -90,3 +90,4 @@ Os componentes base seguem o sistema **Warm Analog Notebook** (`AppTheme.dark` e
 - `AppBreadcrumb` (`app_breadcrumb.dart`): mapa de rota / trilha de navegação clicável (`AppBreadcrumbItem`).
 - `AppPageShell` (`app_page_shell.dart`): estrutura editorial centralizada (`maxWidth: 800`, padding responsivo `< 600 ? 20 : AppSpacing.lg`) com `header`, `breadcrumb`, `child` e `footer`.
 - `AppCrossLinkBanner` (`app_cross_link_banner.dart`): faixa de atalho transversal com borda superior, mensagem editorial e ação secundária via `AppButton`.
+- `AppEyebrowLabel` (`app_eyebrow_label.dart`): rótulo editorial monoespaçado em destaque (`monoXs` + `accentAmber`, ex.: `// carreira`).

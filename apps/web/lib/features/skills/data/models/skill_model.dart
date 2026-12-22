@@ -12,7 +12,6 @@ abstract class SkillModel with _$SkillModel {
     required String uuid,
     required String label,
     String? url,
-    String? imagePath,
   }) = _SkillModel;
 
   factory SkillModel.fromJson(Map<String, dynamic> json) =>
@@ -20,15 +19,11 @@ abstract class SkillModel with _$SkillModel {
 
   Skill toEntity() {
     final trimmedUrl = url?.trim();
-    final trimmedImagePath = imagePath?.trim();
 
     return Skill(
       uuid: uuid,
       label: label,
       url: trimmedUrl == null || trimmedUrl.isEmpty ? null : trimmedUrl,
-      imagePath: trimmedImagePath == null || trimmedImagePath.isEmpty
-          ? null
-          : trimmedImagePath,
     );
   }
 }

@@ -25,17 +25,9 @@ class HomeHeader extends StatelessWidget {
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Semantics(
-            label: 'Fase da lua',
-            child: Icon(
-              Icons.dark_mode_outlined,
-              size: 16,
-              color: tokens?.accentAmber ?? colorScheme.tertiary,
-            ),
-          ),
           BlocBuilder<SocialContactsCubit, SocialContactsState>(
             builder: (context, state) {
               if (state is! SocialContactsLoaded) {

@@ -4,15 +4,9 @@ class Skill extends Equatable {
   final String uuid;
   final String label;
   final String? url;
-  final String? imagePath;
 
-  const Skill({
-    required this.uuid,
-    required this.label,
-    this.url,
-    this.imagePath,
-  });
+  const Skill({required this.uuid, required this.label, this.url});
 
   @override
-  List<Object?> get props => [uuid, label, url, imagePath];
+  List<Object?> get props => [uuid, label, url];
 }

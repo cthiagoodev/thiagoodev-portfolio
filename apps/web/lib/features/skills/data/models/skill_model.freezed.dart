@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SkillModel {
 
- String get uuid; String get label; String? get url; String? get imagePath;
+ String get uuid; String get label; String? get url;
 /// Create a copy of SkillModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SkillModelCopyWith<SkillModel> get copyWith => _$SkillModelCopyWithImpl<SkillMo
 @override
 bool operator ==(Object other) {
   final _this = this as SkillModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SkillModel&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.imagePath, _this.imagePath) || other.imagePath == _this.imagePath));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SkillModel&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.url, _this.url) || other.url == _this.url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SkillModel;
-  return Object.hash(runtimeType,_this.uuid,_this.label,_this.url,_this.imagePath);
+  return Object.hash(runtimeType,_this.uuid,_this.label,_this.url);
 }
 
 @override
 String toString() {
   final _this = this as SkillModel;
-  return 'SkillModel(uuid: ${_this.uuid}, label: ${_this.label}, url: ${_this.url}, imagePath: ${_this.imagePath})';
+  return 'SkillModel(uuid: ${_this.uuid}, label: ${_this.label}, url: ${_this.url})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SkillModelCopyWith<$Res>  {
   factory $SkillModelCopyWith(SkillModel value, $Res Function(SkillModel) _then) = _$SkillModelCopyWithImpl;
 @useResult
 $Res call({
- String uuid, String label, String? url, String? imagePath
+ String uuid, String label, String? url
 });
 
 
@@ -71,12 +71,11 @@ class _$SkillModelCopyWithImpl<$Res>
 
 /// Create a copy of SkillModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uuid = null,Object? label = null,Object? url = freezed,Object? imagePath = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uuid = null,Object? label = null,Object? url = freezed,}) {
   return _then(SkillModel(
 uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as String?,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -162,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uuid,  String label,  String? url,  String? imagePath)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uuid,  String label,  String? url)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SkillModel() when $default != null:
-return $default(_that.uuid,_that.label,_that.url,_that.imagePath);case _:
+return $default(_that.uuid,_that.label,_that.url);case _:
   return orElse();
 
 }
@@ -183,10 +182,10 @@ return $default(_that.uuid,_that.label,_that.url,_that.imagePath);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uuid,  String label,  String? url,  String? imagePath)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uuid,  String label,  String? url)  $default,) {final _that = this;
 switch (_that) {
 case _SkillModel():
-return $default(_that.uuid,_that.label,_that.url,_that.imagePath);case _:
+return $default(_that.uuid,_that.label,_that.url);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +202,10 @@ return $default(_that.uuid,_that.label,_that.url,_that.imagePath);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uuid,  String label,  String? url,  String? imagePath)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uuid,  String label,  String? url)?  $default,) {final _that = this;
 switch (_that) {
 case _SkillModel() when $default != null:
-return $default(_that.uuid,_that.label,_that.url,_that.imagePath);case _:
+return $default(_that.uuid,_that.label,_that.url);case _:
   return null;
 
 }
@@ -218,13 +217,12 @@ return $default(_that.uuid,_that.label,_that.url,_that.imagePath);case _:
 @JsonSerializable()
 
 class _SkillModel extends SkillModel {
-  const _SkillModel({required this.uuid, required this.label, this.url, this.imagePath}): super._();
+  const _SkillModel({required this.uuid, required this.label, this.url}): super._();
   factory _SkillModel.fromJson(Map<String, dynamic> json) => _$SkillModelFromJson(json);
 
 @override final  String uuid;
 @override final  String label;
 @override final  String? url;
-@override final  String? imagePath;
 
 /// Create a copy of SkillModel
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SkillModel&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.label, label) || other.label == label)&&(identical(other.url, url) || other.url == url)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SkillModel&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.label, label) || other.label == label)&&(identical(other.url, url) || other.url == url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,uuid,label,url,imagePath);
+    return Object.hash(runtimeType,uuid,label,url);
 }
 
 @override
 String toString() {
-    return 'SkillModel(uuid: $uuid, label: $label, url: $url, imagePath: $imagePath)';
+    return 'SkillModel(uuid: $uuid, label: $label, url: $url)';
 }
 
 
@@ -261,7 +259,7 @@ abstract mixin class _$SkillModelCopyWith<$Res> implements $SkillModelCopyWith<$
   factory _$SkillModelCopyWith(_SkillModel value, $Res Function(_SkillModel) _then) = __$SkillModelCopyWithImpl;
 @override @useResult
 $Res call({
- String uuid, String label, String? url, String? imagePath
+ String uuid, String label, String? url
 });
 
 
@@ -278,12 +276,11 @@ class __$SkillModelCopyWithImpl<$Res>
 
 /// Create a copy of SkillModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uuid = null,Object? label = null,Object? url = freezed,Object? imagePath = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uuid = null,Object? label = null,Object? url = freezed,}) {
   return _then(_SkillModel(
 uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as String?,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

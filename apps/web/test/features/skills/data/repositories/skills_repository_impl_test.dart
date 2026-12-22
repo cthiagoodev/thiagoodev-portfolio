@@ -24,7 +24,7 @@ void main() {
         when(() => mockDatasource.getSkills()).thenAnswer(
           (_) async => const [
             SkillModel(uuid: '1', label: 'Zebra', url: '   '),
-            SkillModel(uuid: '2', label: 'Angular', imagePath: '  '),
+            SkillModel(uuid: '2', label: 'Angular'),
             SkillModel(uuid: '3', label: 'Dart'),
             SkillModel(
               uuid: '4',
@@ -39,7 +39,7 @@ void main() {
         expect(result, const [
           Skill(uuid: '4', label: 'Flutter', url: 'https://flutter.dev'),
           Skill(uuid: '3', label: 'Dart'),
-          Skill(uuid: '2', label: 'Angular', imagePath: null),
+          Skill(uuid: '2', label: 'Angular'),
           Skill(uuid: '1', label: 'Zebra', url: null),
         ]);
       },

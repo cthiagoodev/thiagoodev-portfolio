@@ -21,12 +21,7 @@ void main() {
       const response = Response<List<dynamic>>(
         statusCode: 200,
         data: [
-          {
-            'uuid': '1',
-            'label': 'Flutter',
-            'url': 'https://flutter.dev',
-            'image_path': null,
-          },
+          {'uuid': '1', 'label': 'Flutter', 'url': 'https://flutter.dev'},
         ],
       );
       when(() => mockHttpClient.get<List<dynamic>>('/skills'))
@@ -35,12 +30,7 @@ void main() {
       final result = await datasource.getSkills();
 
       expect(result, const [
-        SkillModel(
-          uuid: '1',
-          label: 'Flutter',
-          url: 'https://flutter.dev',
-          imagePath: null,
-        ),
+        SkillModel(uuid: '1', label: 'Flutter', url: 'https://flutter.dev'),
       ]);
     });
 

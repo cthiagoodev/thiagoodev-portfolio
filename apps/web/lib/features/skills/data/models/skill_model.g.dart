@@ -12,7 +12,6 @@ _SkillModel _$SkillModelFromJson(Map<String, dynamic> json) => _SkillModel(
   uuid: json['uuid'] as String,
   label: json['label'] as String,
   url: json['url'] as String?,
-  imagePath: json['image_path'] as String?,
 );
 
 Map<String, dynamic> _$SkillModelToJson(_SkillModel instance) =>
@@ -20,5 +19,4 @@ Map<String, dynamic> _$SkillModelToJson(_SkillModel instance) =>
       'uuid': instance.uuid,
       'label': instance.label,
       'url': instance.url,
-      'image_path': instance.imagePath,
     };
