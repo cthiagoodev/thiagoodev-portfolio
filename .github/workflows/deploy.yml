@@ -248,7 +248,7 @@ jobs:
   # 5. RELEASE TAG AUTOMÁTICA (após deploy com sucesso na main)
   # ============================================================================
   release-tag:
-    name: Release Tag — Web
+    name: Release Tag
     needs:
       - deploy
     if: github.ref == 'refs/heads/main'
@@ -266,7 +266,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION=$(grep '^version:' apps/web/pubspec.yaml | awk '{print $2}' | tr -d '\r')
+          VERSION=$(tr -d '[:space:]' < VERSION)
           TAG="v${VERSION}"
 
           if git rev-parse "refs/tags/${TAG}" >/dev/null 2>&1; then
@@ -274,8 +274,18 @@ jobs:
             exit 0
           fi
 
+          sed -i "s/^version:.*/version: ${VERSION}/" apps/web/pubspec.yaml
+          sed -i "s/^version = .*/version = \"${VERSION}\"/" services/api/build.gradle.kts
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git diff --quiet apps/web/pubspec.yaml services/api/build.gradle.kts; then
+            git add apps/web/pubspec.yaml services/api/build.gradle.kts
+            git commit -m "[release] Atualiza versao para ${TAG} [skip ci]"
+            git push origin main
+          fi
+
           git tag -a "${TAG}" -m "Release ${TAG}"
           git push origin "${TAG}"
           gh release create "${TAG}" --title "${TAG}" --generate-notes
