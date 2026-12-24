@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
+import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/social_contacts/social_contacts.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -30,11 +32,21 @@ class HomeHeader extends StatelessWidget {
         children: [
           BlocBuilder<SocialContactsCubit, SocialContactsState>(
             builder: (context, state) {
-              if (state is! SocialContactsLoaded) {
+              final isLoading =
+                  state is SocialContactsInitial ||
+                  state is SocialContactsLoading;
+              if (!isLoading && state is! SocialContactsLoaded) {
                 return const SizedBox.shrink();
               }
 
-              final emailContact = _findEmailContact(state.contacts);
+              final emailContact = isLoading
+                  ? SocialContact(
+                      uuid: 'skeleton-email',
+                      name: 'Email',
+                      url: 'mailto:${BoneMock.email}',
+                      icon: SocialIcon.email,
+                    )
+                  : _findEmailContact((state as SocialContactsLoaded).contacts);
               if (emailContact == null) {
                 return const SizedBox.shrink();
               }
@@ -50,18 +62,23 @@ class HomeHeader extends StatelessWidget {
                     decorationColor: colorScheme.outline,
                   );
 
-              return Semantics(
-                link: true,
-                label: displayEmail,
-                child: InkWell(
-                  onTap: () => _openEmail(emailContact.url),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.xs,
+              return AppSkeleton(
+                enabled: isLoading,
+                child: Semantics(
+                  link: true,
+                  label: displayEmail,
+                  child: InkWell(
+                    onTap: isLoading
+                        ? null
+                        : () => _openEmail(emailContact.url),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Text(displayEmail, style: linkStyle),
                     ),
-                    child: Text(displayEmail, style: linkStyle),
                   ),
                 ),
               );

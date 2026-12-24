@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:portfolio_web/core/di/injection.dart';
 import 'package:portfolio_web/core/router/app_router.dart';
 import 'package:portfolio_web/core/theme/app_theme.dart';
@@ -60,6 +61,22 @@ class _PortfolioAppState extends State<PortfolioApp> {
         themeMode: ThemeMode.dark,
         routerConfig: _router,
         debugShowCheckedModeBanner: false,
+        builder: (context, child) {
+          final theme = Theme.of(context);
+          final colorScheme = theme.colorScheme;
+          return SkeletonizerConfig(
+            data: SkeletonizerConfigData(
+              ignoreContainers: true,
+              brightness: theme.brightness,
+              effectResolver: (_) => ShimmerEffect(
+                baseColor: colorScheme.surfaceContainerHigh,
+                highlightColor: colorScheme.surfaceContainerHighest,
+                duration: const Duration(milliseconds: 1400),
+              ),
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       ),
     );
   }

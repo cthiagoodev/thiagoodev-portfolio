@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
+import 'package:portfolio_web/features/about/domain/entities/about.dart';
+import 'package:portfolio_web/features/about/domain/entities/about_interest.dart';
 import 'package:portfolio_web/features/about/presentation/bloc/about_cubit.dart';
 import 'package:portfolio_web/features/about/presentation/bloc/about_state.dart';
 import 'package:portfolio_web/features/about/presentation/widgets/about_interests_section.dart';
 import 'package:portfolio_web/features/about/presentation/widgets/about_intro_header.dart';
 import 'package:portfolio_web/features/about/presentation/widgets/about_section.dart';
 import 'package:portfolio_web/features/home/home.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -64,25 +67,56 @@ class _AboutStoryBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AboutCubit, AboutState>(
       builder: (context, state) {
-        if (state is! AboutLoaded) {
+        final isLoading = state is AboutInitial || state is AboutLoading;
+        if (!isLoading && state is! AboutLoaded) {
           return const SizedBox.shrink();
         }
 
-        final summary = state.about.text?.trim();
+        final about = isLoading
+            ? About(
+                uuid: 'skeleton-about',
+                name: BoneMock.fullName,
+                description: BoneMock.paragraph,
+                text: '${BoneMock.paragraph}\n\n${BoneMock.paragraph}',
+                profileImage: 'skeleton',
+                interests: [
+                  AboutInterest(
+                    title: BoneMock.words(2),
+                    description: BoneMock.subtitle,
+                    icon: AboutInterestIcon.universe,
+                  ),
+                  AboutInterest(
+                    title: BoneMock.words(2),
+                    description: BoneMock.subtitle,
+                    icon: AboutInterestIcon.music,
+                  ),
+                  AboutInterest(
+                    title: BoneMock.words(2),
+                    description: BoneMock.subtitle,
+                    icon: AboutInterestIcon.writing,
+                  ),
+                ],
+              )
+            : (state as AboutLoaded).about;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AboutIntroHeader(about: state.about),
-            if (summary != null && summary.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xxl),
-              AboutSection(summary: summary),
+        final summary = about.text?.trim();
+
+        return AppSkeleton(
+          enabled: isLoading,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AboutIntroHeader(about: about),
+              if (summary != null && summary.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxl),
+                AboutSection(summary: summary),
+              ],
+              if (about.interests.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxl),
+                AboutInterestsSection(interests: about.interests),
+              ],
             ],
-            if (state.about.interests.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xxl),
-              AboutInterestsSection(interests: state.about.interests),
-            ],
-          ],
+          ),
         );
       },
     );
