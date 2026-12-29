@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/about/domain/entities/about.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class AboutIntroHeader extends StatelessWidget {
   final About about;
@@ -104,12 +105,16 @@ class _PortraitFrame extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: Image.network(
-                imageUrl,
+              child: Skeleton.replace(
                 width: 208,
                 height: 208,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                child: Image.network(
+                  imageUrl,
+                  width: 208,
+                  height: 208,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

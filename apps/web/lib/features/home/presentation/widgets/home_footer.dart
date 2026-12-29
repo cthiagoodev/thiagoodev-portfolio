@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/social_contacts/social_contacts.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HomeFooter extends StatelessWidget {
@@ -35,29 +36,47 @@ class HomeFooter extends StatelessWidget {
           );
           final links = BlocBuilder<SocialContactsCubit, SocialContactsState>(
             builder: (context, state) {
-              final contacts = state is SocialContactsLoaded
+              final isLoading =
+                  state is SocialContactsInitial ||
+                  state is SocialContactsLoading;
+              final contacts = isLoading
+                  ? List.generate(
+                      3,
+                      (index) => SocialContact(
+                        uuid: 'skeleton-social-$index',
+                        name: BoneMock.words(1),
+                        url: 'https://example.com',
+                        icon: SocialIcon.github,
+                      ),
+                    )
+                  : state is SocialContactsLoaded
                   ? state.contacts
                         .where((c) => c.icon != SocialIcon.email)
                         .toList()
-                  : const [];
+                  : const <SocialContact>[];
 
-              return Wrap(
-                spacing: AppSpacing.lg,
-                runSpacing: AppSpacing.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (final contact in contacts)
+              return AppSkeleton(
+                enabled: isLoading,
+                child: Wrap(
+                  spacing: AppSpacing.lg,
+                  runSpacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final contact in contacts)
+                      AppLink(
+                        label: contact.name,
+                        onTap: isLoading
+                            ? null
+                            : () => _handleOpenUrl(contact.url),
+                      ),
                     AppLink(
-                      label: contact.name,
-                      onTap: () => _handleOpenUrl(contact.url),
+                      label: 'late evenings',
+                      leadingIcon: Icons.headphones,
+                      semanticLabel: 'Playlist lo-fi (late evenings)',
+                      onTap: () => _handleOpenUrl(_playlistUrl),
                     ),
-                  AppLink(
-                    label: 'late evenings',
-                    leadingIcon: Icons.headphones,
-                    semanticLabel: 'Playlist lo-fi (late evenings)',
-                    onTap: () => _handleOpenUrl(_playlistUrl),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           );

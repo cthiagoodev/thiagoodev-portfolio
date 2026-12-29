@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:portfolio_web/core/theme/app_tokens.dart';
 import 'package:portfolio_web/core/widgets/app_widgets.dart';
 import 'package:portfolio_web/features/talks_events/domain/entities/talk_event.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TalkEventCard extends StatelessWidget {
@@ -168,10 +169,14 @@ class _EventThumbnail extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Image.network(
-          imageUrl,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        child: Skeleton.replace(
+          width: width,
+          height: height,
+          child: Image.network(
+            imageUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
         ),
       ),
     );

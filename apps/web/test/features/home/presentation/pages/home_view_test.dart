@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:portfolio_web/core/widgets/app_skeleton.dart';
 import 'package:portfolio_web/features/about/domain/entities/about.dart';
 import 'package:portfolio_web/features/about/presentation/bloc/about_cubit.dart';
 import 'package:portfolio_web/features/about/presentation/bloc/about_state.dart';
@@ -123,7 +124,7 @@ void main() {
           child: const MaterialApp(home: HomeView()),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(HomeHeader), findsOneWidget);
       expect(find.text('Projetos em destaque'), findsNothing);
@@ -131,4 +132,39 @@ void main() {
       expect(find.byType(HomeFooter), findsOneWidget);
     },
   );
+
+  testWidgets('HomeView renders AppSkeleton while sections are loading', (
+    tester,
+  ) async {
+    final aboutCubit = MockAboutCubit();
+    final socialContactsCubit = MockSocialContactsCubit();
+    final projectsCubit = MockProjectsCubit();
+    final talksEventsCubit = MockTalksEventsCubit();
+
+    when(() => aboutCubit.state).thenReturn(const AboutLoading());
+    when(() => socialContactsCubit.state)
+        .thenReturn(const SocialContactsLoading());
+    when(() => projectsCubit.state).thenReturn(const ProjectsLoading());
+    when(() => talksEventsCubit.state).thenReturn(const TalksEventsLoading());
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AboutCubit>.value(value: aboutCubit),
+          BlocProvider<SocialContactsCubit>.value(value: socialContactsCubit),
+          BlocProvider<ProjectsCubit>.value(value: projectsCubit),
+          BlocProvider<TalksEventsCubit>.value(value: talksEventsCubit),
+        ],
+        child: const MaterialApp(home: HomeView()),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    final skeletons = tester
+        .widgetList<AppSkeleton>(find.byType(AppSkeleton))
+        .toList();
+    expect(skeletons, hasLength(5));
+    expect(skeletons.every((s) => s.enabled), isTrue);
+    expect(skeletons.every((s) => s.ignoreContainers), isTrue);
+  });
 }
