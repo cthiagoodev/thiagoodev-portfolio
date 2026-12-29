@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "br.com.thiagoodev"
-version = "2.0.0"
+version = "2.0.1"
 description = "api"
 
 java {
