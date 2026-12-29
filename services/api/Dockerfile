@@ -14,7 +14,7 @@ ARG PORT=8080
 
 WORKDIR /app
 
-COPY --from=build /app/build/libs/*-SNAPSHOT.jar app.jar
+COPY --from=build /app/build/libs/*.jar app.jar
 
 EXPOSE ${PORT}
 
